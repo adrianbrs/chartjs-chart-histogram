@@ -1,0 +1,24 @@
+# Keeps the notes of the next release drafted from the merged pull requests.
+name: Release Drafter
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update_release_draft:
+    # Not on forks.
+    if: github.repository_owner == 'adrianbrs'
+    permissions:
+      contents: write # for release-drafter/release-drafter to create a GitHub release
+      pull-requests: write # for release-drafter/release-drafter to add labels to pull requests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
