@@ -1,0 +1,7 @@
+dist
+coverage
+.vitest
+pnpm-lock.yaml
+LICENSE.md
+docs/.vitepress/cache
+docs/.vitepress/dist

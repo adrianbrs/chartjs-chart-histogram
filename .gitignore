@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+/dist
+*.tgz
+
+# Tests
+/coverage
+# Vitest: attachments, such as screenshots of failing browser tests
+/.vitest/
+__screenshots__/
+
+# Docs
+docs/.vitepress/cache
+docs/.vitepress/dist
+
+# Tooling
+.eslintcache
+*.log
+
+# Editors and OS
+.DS_Store
+.idea
+.vscode
+.zed
+*.swp

@@ -1,0 +1,6 @@
+# Workspace packages (test/integration/*, docs) are added in milestone M4.
+packages: []
+
+# Packages allowed to run install scripts.
+allowBuilds:
+  '@swc/core': true

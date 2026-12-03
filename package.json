@@ -1,0 +1,95 @@
+{
+  "name": "chartjs-chart-histogram",
+  "version": "0.0.0",
+  "description": "Histogram chart type for Chart.js",
+  "license": "MIT",
+  "author": "Adrian Cerbaro",
+  "homepage": "https://adrianbrs.github.io/chartjs-chart-histogram/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adrianbrs/chartjs-chart-histogram.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adrianbrs/chartjs-chart-histogram/issues"
+  },
+  "keywords": [
+    "chart.js",
+    "chartjs",
+    "histogram",
+    "chart",
+    "plugin"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/chartjs-chart-histogram.umd.js",
+    "./dist/chartjs-chart-histogram.umd.min.js"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "jsdelivr": "./dist/chartjs-chart-histogram.umd.min.js",
+  "unpkg": "./dist/chartjs-chart-histogram.umd.min.js",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./core": {
+      "import": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      },
+      "require": {
+        "types": "./dist/core.d.cts",
+        "default": "./dist/core.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "vitest --project unit --project chromium",
+    "format": "prettier --write .",
+    "lint": "eslint . --cache && prettier --check .",
+    "test": "pnpm lint && pnpm typecheck && pnpm build && pnpm test:coverage",
+    "test:browser": "vitest run --project chromium --project firefox --project webkit --browser.headless",
+    "test:coverage": "vitest run --coverage --browser.headless",
+    "test:unit": "vitest run --project unit",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "chart.js": ">=4.0.0 <5"
+  },
+  "packageManager": "pnpm@12.25.1",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-terser": "^1.0.2",
+    "@swc/core": "^1.16.22",
+    "@types/node": "^22.20.7",
+    "@vitest/browser": "^5.1.2",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-istanbul": "^5.1.2",
+    "chart.js": "^4.6.2",
+    "chartjs-test-utils": "^1.1.2",
+    "eslint": "^10.16.0",
+    "fast-check": "^4.11.0",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.1",
+    "rollup": "^4.69.2",
+    "rollup-plugin-dts": "^6.5.1",
+    "rollup-plugin-swc3": "^0.12.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}
