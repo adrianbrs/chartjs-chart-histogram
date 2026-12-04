@@ -40,6 +40,14 @@ Edges may have different widths. Use `stat: 'density'` with them, so that bar ar
 
 <<< @/examples/bins-function.ts
 
+## A logarithmic axis
+
+The bin axis can be logarithmic. A rule or a width gives bins of equal width in values, which look narrow at the right of a log axis; edges that are equal steps on the axis look even. See [the FAQ](../guide/faq#can-i-use-a-time-or-logarithmic-axis).
+
+<Example name="log-axis" />
+
+<<< @/examples/log-axis.ts
+
 ## Right-closed bins
 
 Hover the bars to see the brackets: `[1, 2]`, `(2, 3]`, ...

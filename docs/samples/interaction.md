@@ -5,3 +5,11 @@ Hover anywhere along a bin, at any height: the histogram's `'bin'` interaction m
 <Example name="tooltip" />
 
 <<< @/examples/tooltip.ts
+
+## When the bins change
+
+`onBinsComputed` is called with the bins each time the dataset is binned: when the chart is created, and on every update. Use it to show the bins elsewhere on the page, or to log them. [`getBins`](../api/#getbins) reads the same result at any time.
+
+<Example name="bins-computed" />
+
+<<< @/examples/bins-computed.ts
