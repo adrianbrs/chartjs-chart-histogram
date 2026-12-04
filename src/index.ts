@@ -1,15 +1,21 @@
 export {HistogramController} from './chart/controller.js';
+export {DensityController} from './chart/density.js';
 export {HistogramElement} from './chart/element.js';
 export {getBins} from './chart/getBins.js';
+export {HistogramSelection} from './chart/selection.js';
 export {binEdgeTicks, BinEdgeTicksPlugin} from './chart/ticks.js';
 export type {
   BinEdgeTicksOptions,
+  BinSelection,
   BinsComputedEvent,
+  DensityControllerOptions,
+  DensityDatasetOptions,
   HistogramBin,
   HistogramDataPoint,
   HistogramDatasetOptions,
   HistogramOptions,
-  HistogramRecord
+  HistogramRecord,
+  HistogramSelectionOptions
 } from './chart/types.js';
 export type {ChartWarningCode} from './chart/warn.js';
 export {computeBins, computeDensity} from './core/index.js';

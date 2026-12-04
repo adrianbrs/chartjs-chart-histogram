@@ -1,35 +1,19 @@
 import {BarController} from 'chart.js';
 import type {Element, Scale, UpdateMode} from 'chart.js';
-import {computeBins} from '../core/computeBins.js';
-import {binsFromRecords} from '../core/prebinned.js';
-import type {BinOptions, BinResult, Closed, Cumulative, Stat} from '../core/types.js';
+import type {BinResult, Closed, Cumulative, Stat} from '../core/types.js';
+import {datasetBins} from './binning.js';
+import type {ResolvedOptions} from './binning.js';
 import type {HistogramElement} from './element.js';
-import {groupMembers, ownBinningOptions, pooledInput, sameBinning} from './groups.js';
 import {registerBinMode} from './interaction.js';
 import {barController} from './internals.js';
 import type {BarRuler, IndexPixels, ScriptableContextInternal, ValuePixels} from './internals.js';
 import {formatRange, formatValue} from './label.js';
+import {checkSelectedEdges, isSelected} from './selected.js';
 import {rangeLabel, rangeTitle} from './tooltip.js';
-import type {HistogramBin, HistogramOptions} from './types.js';
-import {datasetInput} from './values.js';
+import type {HistogramBin} from './types.js';
 import {warnOnce} from './warn.js';
 
 type Axis = 'x' | 'y';
-
-/** The dataset options this controller reads, as the Chart.js resolver returns them. */
-type ResolvedOptions = Partial<HistogramOptions> & {parsing?: unknown};
-
-/** The binning options of a dataset, for `computeBins`. */
-function binning(options: ResolvedOptions): BinOptions {
-  return {
-    bins: options.bins,
-    binWidth: options.binWidth,
-    binStart: options.binStart,
-    domain: options.domain,
-    closed: options.closed,
-    maxBins: options.maxBins
-  };
-}
 
 /** The parts of the dataset meta this controller reads and writes. */
 interface HistogramMeta {
@@ -143,6 +127,7 @@ export class HistogramController extends BarController {
     const bins = this.computeOwnBins();
     const {iAxis, vAxis} = this.axes;
     this.meta.bins = bins;
+    checkSelectedEdges(this.chart, this.index, bins.edges);
     this._data = bins.counts.map((count, index) => {
       const x0 = bins.edges[index];
       const x1 = bins.edges[index + 1];
@@ -161,90 +146,19 @@ export class HistogramController extends BarController {
     }
   }
 
-  /**
-   * The bins of this dataset: from pre-binned records, from the values of a group, or
-   * from its own (or its source's) values.
-   */
+  /** The bins of this dataset, and a warning when their widths make counts mislead. */
   private computeOwnBins(): BinResult {
     const {chart, index, options} = this;
-    const warn = (code: Parameters<typeof warnOnce>[2], message: string) => {
-      warnOnce(chart, index, code, message);
-    };
-    const shown = {stat: options.stat, cumulative: options.cumulative, onWarn: warn};
-    const input = datasetInput(chart, index, options);
-    const group: unknown = options.binGroup;
-    let bins: BinResult;
-    if (input.kind === 'missing-source') {
-      warn(
-        'source-missing',
-        `source ${JSON.stringify(options.source)} names no other dataset; the histogram is empty.`
-      );
-      bins = computeBins([], shown);
-    } else if (input.kind === 'records') {
-      bins = binsFromRecords(input.records, shown);
-    } else if (group !== undefined && group !== null) {
-      bins = this.computeGroupBins(input.values, input.weights, shown);
-    } else {
-      bins = computeBins(input.values as ArrayLike<number>, {
-        ...binning(options),
-        ...shown,
-        weights: input.weights
-      });
-    }
+    const bins = datasetBins(chart, index, options);
     if (bins.width === null && bins.counts.length > 1 && (options.stat ?? 'count') === 'count') {
-      warn(
+      warnOnce(
+        chart,
+        index,
         'unequal-widths',
         "bins of different widths with stat 'count': bar areas are not proportional to the counts; stat 'density' is usually meant"
       );
     }
     return bins;
-  }
-
-  /**
-   * Bins on the edges of a group: the values of all members are binned with the first
-   * member's options, then this dataset's values are binned on those edges with its own
-   * `stat` and `cumulative`. Every member computes the same edges, so the order in which
-   * Chart.js updates them does not matter.
-   */
-  private computeGroupBins(
-    values: readonly unknown[],
-    weights: ArrayLike<unknown> | undefined,
-    shown: Pick<BinOptions, 'stat' | 'cumulative' | 'onWarn'>
-  ): BinResult {
-    const {chart, index, options} = this;
-    const group = options.binGroup;
-    const members = groupMembers(chart, index, options, group);
-    // This dataset is a member, so the group is never empty.
-    const leader = members[0];
-    // Only options this dataset sets itself can differ: those it leaves unset follow the
-    // first member without a warning.
-    const set = ownBinningOptions(this.getDataset());
-    if (leader.index !== index && !sameBinning(leader.options, options, set)) {
-      warnOnce(
-        chart,
-        index,
-        'group-options',
-        `binning options differ from those of dataset ${String(leader.index)}, the first of bin group ${JSON.stringify(group)}; that dataset's options are used.`
-      );
-    }
-    const leading = binning(leader.options as ResolvedOptions);
-    const pool = pooledInput(chart, members);
-    const shared = computeBins(pool.values as ArrayLike<number>, {
-      ...leading,
-      weights: pool.weights,
-      onWarn: shown.onWarn
-    });
-    if (shared.edges.length < 2) {
-      return computeBins(values as ArrayLike<number>, {...leading, ...shown, weights});
-    }
-    const own = computeBins(values as ArrayLike<number>, {
-      bins: shared.edges,
-      closed: leading.closed,
-      ...shown,
-      weights
-    });
-    // The edges are the group's: report how the group chose them.
-    return {...own, width: shared.width, rule: shared.rule};
   }
 
   // ---- scales -----------------------------------------------------------------------
@@ -423,11 +337,15 @@ export class HistogramController extends BarController {
     };
   }
 
-  /** Scriptable options see the bin as `raw`; the base would read the raw value at the bin's index. */
+  /**
+   * Scriptable options see the bin as `raw` (the base would read the raw value at the
+   * bin's index), and `selected`, set by the `histogramSelection` plugin.
+   */
   getContext(index?: number, active?: boolean, mode?: UpdateMode): ScriptableContextInternal {
     const context = barController.getContext.call(this, index, active, mode);
     if (index !== undefined && index >= 0 && index < this.meta.data.length) {
       context.raw = this._data[index];
+      context.selected = isSelected(this.chart, this.index, index);
     }
     return context;
   }

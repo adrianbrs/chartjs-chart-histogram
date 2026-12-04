@@ -4,15 +4,19 @@ import type {
   BarControllerDatasetOptions,
   BarHoverOptions,
   BarOptions,
+  CartesianParsedData,
   CartesianScaleTypeRegistry,
   Chart,
+  Color,
   ChartType,
   CommonHoverOptions,
   InteractionModeFunction,
+  LineControllerChartOptions,
+  LineControllerDatasetOptions,
   ScriptableAndArrayOptions,
   ScriptableContext
 } from 'chart.js';
-import type {BinOptions, BinResult} from '../core/types.js';
+import type {Bandwidth, BinOptions, BinResult, DensityCurve, Kernel} from '../core/types.js';
 
 /**
  * One bin, as the controller hands it to Chart.js: `tooltipItem.parsed`, and `raw` in the
@@ -107,13 +111,81 @@ export type HistogramDatasetOptions = Omit<
   ScriptableBarOptions &
   HistogramOptions;
 
+/**
+ * The options of a `density` dataset, besides the line styling options.
+ */
+export interface DensityControllerOptions {
+  /**
+   * The histogram dataset to draw the curve of: a dataset index, or the `id` of a dataset.
+   * The curve uses that histogram's values, weights and bin range, and is scaled to its
+   * `stat`.
+   */
+  source: number | string;
+  /** A kernel density estimate, or the normal curve of the values. Default `'kde'`. */
+  curve: DensityCurve;
+  /** The kernel of the estimate. Default and only value `'gaussian'`. */
+  kernel: Kernel;
+  /** `'scott'`, `'silverman'` or a bandwidth in data units. Default `'scott'`. */
+  bandwidth: Bandwidth;
+  /** Number of points on the curve. Default 512. */
+  points: number;
+}
+
+/**
+ * Options of a `density` dataset: the line options of Chart.js, and the curve's own.
+ * Points are hidden by default (`pointRadius: 0`).
+ */
+export type DensityDatasetOptions = LineControllerDatasetOptions & DensityControllerOptions;
+
 /** Options of the `binEdgeTicks` plugin, under `options.plugins.binEdgeTicks`. */
 export interface BinEdgeTicksOptions {
   /** Ids of the scales whose ticks are the bin edges, such as `['x']`. */
   scales: string[];
 }
 
+/** The bins selected by the `histogramSelection` plugin. */
+export interface BinSelection {
+  /** The histogram dataset the bins belong to. */
+  datasetIndex: number;
+  /** The lower edge of the first selected bin. */
+  start: number;
+  /** The upper edge of the last selected bin. */
+  end: number;
+  /** The selected bin indices, in increasing order. */
+  bins: number[];
+  /** The summed count (or weight) of the selected bins. */
+  total: number;
+}
+
+/** Options of the `histogramSelection` plugin, under `options.plugins.histogramSelection`. */
+export interface HistogramSelectionOptions {
+  /**
+   * `'bin'`: a click selects a bin, shift-click adds or removes one. `'range'`: a drag
+   * along the index axis selects the bins it covers. Default `'bin'`.
+   */
+  mode: 'bin' | 'range';
+  /**
+   * In `'range'` mode, the key that must be held to drag a selection, so that plain drags
+   * stay free for another plugin. Default `null`: every drag selects.
+   */
+  modifierKey: 'shift' | 'ctrl' | 'alt' | 'meta' | null;
+  /** The colour of the band behind the selected bins in `'range'` mode. */
+  backgroundColor: Color;
+  /** Called after each change of the selection, with `null` when it is cleared. */
+  onSelect: ((selection: BinSelection | null, chart: Chart) => void) | null;
+}
+
 declare module 'chart.js' {
+  // The type parameter must match the declaration in chart.js for the interfaces to merge.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ScriptableContext<TType extends ChartType> {
+    /**
+     * Whether the bar's bin is selected, in a histogram with the `histogramSelection`
+     * plugin. `undefined` in other charts.
+     */
+    selected?: boolean;
+  }
+
   // Any dataset may carry an `id`, which a histogram's `source` can name.
   interface ControllerDatasetOptions {
     /** A name for the dataset, unique in its chart. */
@@ -127,6 +199,15 @@ declare module 'chart.js' {
       defaultDataPoint: HistogramDataPoint;
       metaExtensions: {bins: BinResult};
       parsedDataType: HistogramBin;
+      scales: keyof CartesianScaleTypeRegistry;
+    };
+    density: {
+      chartOptions: LineControllerChartOptions;
+      datasetOptions: DensityDatasetOptions;
+      // The curve is computed; the dataset's own `data` is ignored and may be empty.
+      defaultDataPoint: never;
+      metaExtensions: object;
+      parsedDataType: CartesianParsedData;
       scales: keyof CartesianScaleTypeRegistry;
     };
   }
@@ -146,5 +227,6 @@ declare module 'chart.js' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface PluginOptionsByType<TType extends ChartType> {
     binEdgeTicks: BinEdgeTicksOptions;
+    histogramSelection: Partial<HistogramSelectionOptions> | false;
   }
 }

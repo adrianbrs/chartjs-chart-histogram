@@ -5,11 +5,15 @@ import type {WarningCode} from '../core/types.js';
  *
  * - `unequal-widths`: `stat: 'count'` on bins of different widths, where bar areas
  *   mislead and `stat: 'density'` is usually meant.
- * - `source-missing`: `source` names no other dataset; the histogram is empty.
+ * - `source-missing`: `source` names no other dataset (for a `density` dataset, no
+ *   histogram dataset); the histogram or the curve is empty.
  * - `group-options`: a member of a `binGroup` sets binning options of its own that differ
  *   from the first member's, which are used instead.
+ * - `density-scale`: the source of a `density` dataset is cumulative, or has bins of
+ *   different widths with a `stat` other than `'density'`; no curve is drawn.
  */
-export type ChartWarningCode = WarningCode | 'unequal-widths' | 'source-missing' | 'group-options';
+export type ChartWarningCode =
+  WarningCode | 'unequal-widths' | 'source-missing' | 'group-options' | 'density-scale';
 
 /** The codes already shown, per chart. Weak, so a destroyed chart leaves nothing behind. */
 const shown = new WeakMap<object, Set<string>>();
