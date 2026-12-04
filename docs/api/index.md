@@ -2,12 +2,12 @@
 
 The package has two entry points:
 
-| Import                         | Contents                                               |
-| ------------------------------ | ------------------------------------------------------ |
-| `chartjs-chart-histogram`      | The chart type, its element, helpers and `computeBins` |
-| `chartjs-chart-histogram/core` | `computeBins` and its types only; no Chart.js          |
+| Import                         | Contents                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| `chartjs-chart-histogram`      | The chart types, the element, the plugins, helpers, `computeBins` and `computeDensity` |
+| `chartjs-chart-histogram/core` | `computeBins`, `computeDensity` and their types only; no Chart.js                      |
 
-Both ship as ES modules and CommonJS, with TypeScript declarations. A UMD build for script tags is at `dist/chartjs-chart-histogram.umd.min.js`; it registers the chart type when it loads and exposes the exports on the global `ChartHistogram`.
+Both ship as ES modules and CommonJS, with TypeScript declarations. A UMD build for script tags is at `dist/chartjs-chart-histogram.umd.min.js`; it registers the `histogram` and `density` types when it loads and exposes the exports on the global `ChartHistogram`. The selection plugin stays off until you register `ChartHistogram.HistogramSelection`.
 
 ## HistogramController
 
@@ -26,6 +26,26 @@ It extends Chart.js's `BarController`. Its dataset options are listed in [Option
 ## HistogramElement
 
 The bar of a histogram. It draws like a `BarElement`, takes the same options under `options.elements.histogram`, and is hit anywhere along its bin, at any height. An empty bin is never hit.
+
+## DensityController
+
+The `density` dataset type: a density curve over a histogram dataset. Register it beside the histogram:
+
+```js
+Chart.register(HistogramController, HistogramElement, DensityController);
+```
+
+It extends Chart.js's `LineController`, so its dataset takes every line option. Its own options are `source`, `curve`, `bandwidth`, `kernel` and `points`; see [Density curves](../samples/density#options). Its `data` is ignored and may be `[]`. Points are hidden by default (`pointRadius: 0`).
+
+<Example name="density-kde" />
+
+## HistogramSelection
+
+```ts
+const HistogramSelection: Plugin<'histogram', HistogramSelectionOptions>;
+```
+
+The plugin that selects bins with the pointer, with the id `histogramSelection`. It is opt-in: register it, or list it in a chart's `plugins`. Its options are under `options.plugins.histogramSelection`; see [Selecting bins](../samples/selection#options). The selection is passed to `onSelect` as a `BinSelection`, and each bar's scriptable context gets `selected`.
 
 ## getBins
 
@@ -46,6 +66,17 @@ function computeBins(values: ArrayLike<number | null | undefined>, options?: Bin
 ```
 
 Bins values without a chart. See [Binning without a chart](../guide/core).
+
+## computeDensity
+
+```ts
+function computeDensity(
+  values: ArrayLike<number | null | undefined>,
+  options?: DensityOptions
+): DensityResult;
+```
+
+A Gaussian kernel density estimate, or a normal curve, without a chart: `{x, y, bandwidth}`. See [Density curves](../guide/core#density-curves).
 
 ## binEdgeTicks
 
@@ -93,20 +124,26 @@ options: {interaction: {mode: 'bin', intersect: false}}
 
 ## Types
 
-| Type                              | What it is                                                                                                       |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `HistogramDatasetOptions`         | Every option of a histogram dataset                                                                              |
-| `HistogramOptions`                | The binning options of a histogram dataset, without the bar options                                              |
-| `HistogramDataPoint`              | One entry of `data`: a number, a string, `null`, an object, an `[x, y]` pair, or a `HistogramRecord`             |
-| `HistogramRecord`                 | A pre-binned record, `{x0, x1, y}`                                                                               |
-| `HistogramBin`                    | A bin as Chart.js sees it: `parsed` in tooltips and `raw` in scriptable contexts. `{x, y, x0, x1, count, index}` |
-| `BinsComputedEvent`               | What `onBinsComputed` receives: a `BinResult` plus `chart` and `datasetIndex`                                    |
-| `BinOptions`                      | The options of `computeBins`                                                                                     |
-| `BinResult`                       | The result of a binning                                                                                          |
-| `BinCountContext`                 | What a `bins` function receives: `{values, count, min, max}`                                                     |
-| `Rule`, `RuleName`                | The rule names `bins` accepts, and the short names results report                                                |
-| `Stat`, `Closed`, `Cumulative`    | The values of `stat`, `closed` and `cumulative`                                                                  |
-| `WarningCode`, `ChartWarningCode` | The [warning](../guide/warnings) codes of `computeBins`, and of the chart                                        |
-| `BinEdgeTicksOptions`             | The options of `BinEdgeTicksPlugin`                                                                              |
+| Type                                  | What it is                                                                                                       |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `HistogramDatasetOptions`             | Every option of a histogram dataset                                                                              |
+| `HistogramOptions`                    | The binning options of a histogram dataset, without the bar options                                              |
+| `HistogramDataPoint`                  | One entry of `data`: a number, a string, `null`, an object, an `[x, y]` pair, or a `HistogramRecord`             |
+| `HistogramRecord`                     | A pre-binned record, `{x0, x1, y}`                                                                               |
+| `HistogramBin`                        | A bin as Chart.js sees it: `parsed` in tooltips and `raw` in scriptable contexts. `{x, y, x0, x1, count, index}` |
+| `BinsComputedEvent`                   | What `onBinsComputed` receives: a `BinResult` plus `chart` and `datasetIndex`                                    |
+| `BinOptions`                          | The options of `computeBins`                                                                                     |
+| `BinResult`                           | The result of a binning                                                                                          |
+| `BinCountContext`                     | What a `bins` function receives: `{values, count, min, max}`                                                     |
+| `Rule`, `RuleName`                    | The rule names `bins` accepts, and the short names results report                                                |
+| `Stat`, `Closed`, `Cumulative`        | The values of `stat`, `closed` and `cumulative`                                                                  |
+| `WarningCode`, `ChartWarningCode`     | The [warning](../guide/warnings) codes of `computeBins`, and of the chart                                        |
+| `BinEdgeTicksOptions`                 | The options of `BinEdgeTicksPlugin`                                                                              |
+| `DensityDatasetOptions`               | Every option of a density dataset: the line options and `DensityControllerOptions`                               |
+| `DensityControllerOptions`            | The options of a density dataset, without the line options                                                       |
+| `DensityOptions`, `DensityResult`     | The options and the result of `computeDensity`                                                                   |
+| `DensityCurve`, `Bandwidth`, `Kernel` | The values of `curve`, `bandwidth` and `kernel`                                                                  |
+| `HistogramSelectionOptions`           | The options of `HistogramSelection`                                                                              |
+| `BinSelection`                        | What `onSelect` receives: `{datasetIndex, start, end, bins, total}`                                              |
 
-Importing the package also adds the `histogram` type to Chart.js's TypeScript types, so `ChartConfiguration<'histogram'>` and `ChartDataset<'histogram'>` know every option, and adds an optional `id` to every dataset.
+Importing the package also adds the `histogram` and `density` types to Chart.js's TypeScript types, so `ChartConfiguration<'histogram' | 'density'>` and `ChartDataset<'histogram'>` know every option. It adds an optional `id` to every dataset, `selected` to the scriptable context, and `histogramSelection` to the plugin options.

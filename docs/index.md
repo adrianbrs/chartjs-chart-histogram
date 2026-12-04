@@ -25,8 +25,10 @@ features:
     details: Show counts, relative frequencies, percentages or densities, forward or reverse cumulative, with optional weights.
   - title: Several datasets
     details: Overlay histograms, share bins across datasets, bin the values of another dataset, or draw bins counted elsewhere.
+  - title: Density curves and selection
+    details: Draw a kernel density estimate or a normal curve over the bars, and select bins by click or by dragging a range.
   - title: Headless binning
-    details: computeBins works without Chart.js and without a DOM, from its own small entry point.
+    details: computeBins and computeDensity work without Chart.js and without a DOM, from their own small entry point.
   - title: Typed and tested
     details: Written in TypeScript, with no runtime dependencies. Tested in Node, Chromium, Firefox and WebKit, with property-based tests of the binning.
 ---
