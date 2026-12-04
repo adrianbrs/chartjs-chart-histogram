@@ -21,6 +21,13 @@ describe('ulp', () => {
     expect(ulp(0)).toBe(Number.MIN_VALUE);
     expect(ulp(Number.MIN_VALUE)).toBe(Number.MIN_VALUE);
   });
+
+  it('is right just below a power of two, where Math.log2 rounds up', () => {
+    expect(Math.log2(Number.MAX_VALUE)).toBe(1024);
+    expect(ulp(Number.MAX_VALUE)).toBe(2 ** 971);
+    expect(ulp(1.7976931348623151e308)).toBe(2 ** 971);
+    expect(ulp(2 - Number.EPSILON)).toBe(Number.EPSILON);
+  });
 });
 
 describe('uniformEdges', () => {

@@ -290,8 +290,10 @@ function centeredBin(value: number, width: number, warn: Warn): number[] {
     'precision',
     `a bin of width ${String(width)} cannot be centered on ${String(value)}; it is widened.`
   );
+  // At ±Number.MAX_VALUE the value itself becomes the outer edge, which the outermost bin
+  // includes.
   const wide = 2 * ulp(Math.abs(value));
-  return [value - wide, value + wide];
+  return [Math.max(value - wide, -Number.MAX_VALUE), Math.min(value + wide, Number.MAX_VALUE)];
 }
 
 /**

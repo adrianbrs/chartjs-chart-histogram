@@ -129,7 +129,11 @@ describe('properties of computeBins', {timeout: 60_000}, () => {
         }
         expect(total(relative)).toBeCloseTo(1, 9);
         expect(total(percent)).toBeCloseTo(100, 7);
-        const area = density.reduce((sum, d, i) => sum + d * (edges[i + 1] - edges[i]), 0);
+        // Widths on halves: a bin can be wider than the largest double.
+        const area = density.reduce(
+          (sum, d, i) => sum + d * (edges[i + 1] / 2 - edges[i] / 2) * 2,
+          0
+        );
         expect(area).toBeCloseTo(1, 9);
       })
     );

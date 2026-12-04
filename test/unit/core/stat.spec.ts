@@ -23,6 +23,15 @@ describe('applyStat', () => {
     expect(density.reduce((area, d, i) => area + d * (unequal[i + 1] - unequal[i]), 0)).toBe(1);
   });
 
+  it('density of a bin wider than the largest double stays above 0 (fast-check)', () => {
+    const edges = [-1e300, 1.797693124862316e308];
+    expect(edges[1] - edges[0]).toBe(Infinity);
+    const [density] = applyStat([2], edges, 'density', false);
+    expect(density).toBeGreaterThan(0);
+    // The area, computed on halves, is 1.
+    expect(density * (edges[1] / 2 - edges[0] / 2) * 2).toBeCloseTo(1, 9);
+  });
+
   it.each([
     ['count', [2, 3, 4], [4, 2, 1]],
     ['relative', [0.5, 0.75, 1], [1, 0.5, 0.25]],

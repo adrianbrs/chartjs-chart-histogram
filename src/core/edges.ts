@@ -23,7 +23,13 @@ export function ulp(x: number): number {
   if (x === 0) {
     return Number.MIN_VALUE;
   }
-  return Math.max(Math.pow(2, Math.floor(Math.log2(x)) - 52), Number.MIN_VALUE);
+  let exponent = Math.floor(Math.log2(x));
+  // Just below a power of two, Math.log2 rounds up to the next integer: log2 of
+  // Number.MAX_VALUE is 1024. The binade of x then starts one power lower.
+  if (Math.pow(2, exponent) > x) {
+    exponent--;
+  }
+  return Math.max(Math.pow(2, exponent - 52), Number.MIN_VALUE);
 }
 
 /**

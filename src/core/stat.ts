@@ -50,10 +50,17 @@ export function applyStat(
       case 'percent':
         values[i] = (100 * count) / total;
         break;
-      case 'density':
+      case 'density': {
         // Share first: `total * width` can overflow when the width is near the largest double.
-        values[i] = count / total / (edges[i + 1] - edges[i]);
+        const share = count / total;
+        const width = edges[i + 1] - edges[i];
+        // A bin wider than the largest double, such as [-1e300, 1.79e308]: halve the share
+        // and both edges, so the width stays finite and the density does not become 0.
+        values[i] = Number.isFinite(width)
+          ? share / width
+          : share / 2 / (edges[i + 1] / 2 - edges[i] / 2);
         break;
+      }
     }
   }
   return values;

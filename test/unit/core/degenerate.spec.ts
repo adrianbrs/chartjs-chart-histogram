@@ -301,4 +301,18 @@ describe('edge cases: found by property tests', () => {
     expect(result.width).toBeGreaterThan(0);
     expect(bin([2 ** 53 + 2], {binWidth: 0.001, binStart: 2 ** 53 + 2}).counts).toEqual([1]);
   });
+
+  // fast-check found 1.7976931348623151e308: the bin around it overflowed to Infinity.
+  it.each([Number.MAX_VALUE, 1.7976931348623151e308, -Number.MAX_VALUE, -1.7976931348623151e308])(
+    'one value at %s gets finite, increasing edges',
+    (value) => {
+      const result = bin([value]);
+      expect(result.warnings).toEqual(['precision']);
+      expect(result.edges.every(Number.isFinite)).toBe(true);
+      expect(result.edges[0]).toBeLessThan(result.edges[1]);
+      expect(result.edges[0]).toBeLessThanOrEqual(value);
+      expect(result.edges[1]).toBeGreaterThanOrEqual(value);
+      expect(result.counts).toEqual([1]);
+    }
+  );
 });
