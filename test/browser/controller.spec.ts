@@ -1,8 +1,6 @@
-import {BarController} from 'chart.js';
 import type {ScriptableContext} from 'chart.js';
 import {acquireChart} from 'chartjs-test-utils';
 import {describe, expect, it, vi} from 'vitest';
-import {configMembers, internalMembers} from '../../src/chart/internals.js';
 import type {HistogramBin} from '../../src/chart/types.js';
 import {computeBins, getBins} from '../../src/index.js';
 import type {BinCountContext, BinsComputedEvent} from '../../src/index.js';
@@ -21,22 +19,6 @@ import {
 
 /** Counts 2, 1, 1, 3 in the bins [0, 1), [1, 2), [2, 3), [3, 4]. */
 const steps = [0.5, 0.5, 1.5, 2.5, 3.5, 3.5, 3.5];
-
-describe('Chart.js internals', () => {
-  it('has every private member the controller uses', () => {
-    const proto = BarController.prototype as unknown as Record<string, unknown>;
-    for (const name of internalMembers) {
-      expect(typeof proto[name], name).toBe('function');
-    }
-  });
-
-  it('has every member of the chart config that option resolution uses', () => {
-    const config = histogram([{data: thousand}]).config as unknown as Record<string, unknown>;
-    for (const name of configMembers) {
-      expect(typeof config[name], name).toBe('function');
-    }
-  });
-});
 
 describe('HistogramController', () => {
   it('renders from a type and a data array alone', () => {

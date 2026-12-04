@@ -52,7 +52,9 @@ The histogram's default interaction mode, `'bin'`, selects the bin under the poi
 
 ## Can I use a time or logarithmic axis?
 
-Not in this version. The bin axis is a linear scale. To bin dates, convert them to numbers (such as milliseconds or days) and format the ticks and tooltips yourself.
+A logarithmic axis works: set `scales.x.type` to `'logarithmic'`. The bins are still computed on the values, so a rule or a `binWidth` gives bins of equal width in values, which look narrower to the right. For bins of equal width on the log axis, give the edges, such as `bins: [1, 10, 100, 1000]`. An edge at 0 or below has no place on the axis: that bar starts where the axis starts.
+
+A time axis is not supported in this version. To bin dates, convert them to numbers, such as milliseconds, and format the ticks and tooltips yourself.
 
 ## Can I switch an existing chart to and from `histogram`?
 

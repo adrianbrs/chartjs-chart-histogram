@@ -6,7 +6,7 @@ import {Chart} from 'chart.js';
 import {acquireChart, releaseChart} from 'chartjs-test-utils';
 import {describe, expect, it} from 'vitest';
 import {binEdgeTicks} from '../../src/index.js';
-import {active, at, bars, bins, expectBarsOnEdges, histogram, pointer} from './helpers.js';
+import {active, at, bars, bins, expectBarsOnEdges, histogram, pointer, span} from './helpers.js';
 import type {Datasets} from './helpers.js';
 
 interface IssueDataset {
@@ -263,5 +263,201 @@ describe('chart regressions', () => {
         index === 0 || index === 5 ? [[0, index]] : []
       );
     }
+  });
+
+  it('hc-15911 the axis and its ticks reach the last edge', () => {
+    const {values, options} = issue('hc-15911');
+    const chart = histogram([{data: values as number[], ...options}]);
+    const {edges, counts} = bins(chart);
+
+    expect(edges).toHaveLength(11);
+    expect(edges[0]).toBe(1);
+    expect(edges[10]).toBe(30777);
+    expect(counts).toEqual([62, 9, 5, 1, 1, 1, 0, 4, 3, 2]);
+    const x = chart.scales.x;
+    expect([x.min, x.max]).toEqual([1, 30777]);
+    expect(x.ticks.at(-1)?.value).toBe(30777);
+    expectBarsOnEdges(chart);
+    // The last bar ends on the right edge of the chart area, give or take the snap to
+    // whole pixels.
+    const last = bars(chart)[9];
+    expect(Math.abs(span(last)[1] - chart.chartArea.right)).toBeLessThanOrEqual(0.5);
+  });
+
+  it.each([
+    ['x', false],
+    ['y', true]
+  ] as const)('hc-11955 the first bar is whole, indexAxis %s', (indexAxis, horizontal) => {
+    const {values, options} = issue('hc-11955');
+    const chart = histogram([{data: values as number[], ...options}], {indexAxis});
+    const {edges, counts} = bins(chart);
+
+    expect(counts).toEqual([1, 7, 11, 14, 24, 37, 13, 18, 10, 9, 3, 2, 1]);
+    expect(edges[0]).toBe(2);
+    expect(edges[13]).toBeCloseTo(4.4, 12);
+    const scale = chart.scales[indexAxis];
+    expect(scale.min).toBe(2);
+    expect(scale.max).toBe(edges[13]);
+    expectBarsOnEdges(chart, indexAxis);
+    // Every bar lies inside the chart area, the first one included.
+    const area = chart.chartArea;
+    for (const bar of bars(chart)) {
+      const [start, end] = span(bar);
+      const [low, high] = horizontal ? [area.top, area.bottom] : [area.left, area.right];
+      expect(start).toBeGreaterThanOrEqual(low - 0.5);
+      expect(end).toBeLessThanOrEqual(high + 0.5);
+    }
+  });
+
+  it('hc-7604 bars and an overlay line stay on their values through resizes', () => {
+    const {values, options} = issue('hc-7604');
+    const line = {
+      type: 'line',
+      data: [
+        {x: 2765, y: 0},
+        {x: 2786.5, y: 5},
+        {x: 2808, y: 0}
+      ]
+    } as unknown as Datasets[number];
+    const chart = histogram([{data: values as number[], ...options}, line]);
+
+    expect(bins(chart)).toMatchObject({counts: [5, 3, 1]});
+    expect(bins(chart).edges[0]).toBe(2765);
+    expect(bins(chart).edges[3]).toBe(2808);
+    for (const width of [300, 600, 900, 512]) {
+      chart.resize(width, 256);
+      expectBarsOnEdges(chart);
+      const points = chart.getDatasetMeta(1).data;
+      for (const [i, point] of points.entries()) {
+        const {x} = (line.data as {x: number}[])[i];
+        expect(point.x, `width ${String(width)}`).toBeCloseTo(
+          chart.scales.x.getPixelForValue(x),
+          6
+        );
+      }
+    }
+  });
+
+  it('hc-5883 pre-binned bars with gap 0 meet without a space', () => {
+    const chart = histogram(datasetsOf('hc-5883'));
+    const all = bars(chart);
+
+    expect(all).toHaveLength(3);
+    expect([chart.scales.x.min, chart.scales.x.max]).toEqual([1, 5]);
+    expectBarsOnEdges(chart);
+    for (let i = 1; i < all.length; i++) {
+      expect(span(all[i])[0]).toBeCloseTo(span(all[i - 1])[1], 6);
+    }
+  });
+
+  it('hc-23857 an exported image renders without an error', () => {
+    const {values, options} = issue('hc-23857');
+    const chart = histogram([{data: values as number[], ...options}]);
+    const {counts} = bins(chart);
+
+    expect(counts).toHaveLength(15);
+    expect(counts.reduce((sum, count) => sum + count, 0)).toBe(200);
+    // The server-side render of the same data is in test/integration/node-canvas.
+    expect(chart.toBase64Image()).toMatch(/^data:image\/png;base64,/u);
+  });
+
+  it('plotly-5848 each tooltip shows the edges of its own bin', async () => {
+    const {values, options} = issue('plotly-5848');
+    const chart = histogram([{data: values as number[], ...options}]);
+
+    expect(bins(chart)).toMatchObject({edges: [0, 50, 100, 150, 200], counts: [3, 3, 3, 2]});
+    const titles = ['[0, 50)', '[50, 100)', '[100, 150)', '[150, 200]'];
+    for (const [index, title] of titles.entries()) {
+      await pointer(chart, at(chart, index * 50 + 25, 1));
+      expect(tooltipText(chart).title).toEqual([title]);
+    }
+  });
+
+  it('plotly-2738 a cumulative tooltip names the upper edge', async () => {
+    const {values, options} = issue('plotly-2738');
+    const chart = histogram([{label: 'Values', data: values as number[], ...options}]);
+
+    expect(bins(chart)).toMatchObject({edges: [0, 2, 4], counts: [2, 1], values: [2, 3]});
+    await pointer(chart, at(chart, 1, 1));
+    expect(tooltipText(chart)).toEqual({title: ['≤ 2'], body: ['Values: 2']});
+    await pointer(chart, at(chart, 3, 1));
+    expect(tooltipText(chart)).toEqual({title: ['≤ 4'], body: ['Values: 3']});
+  });
+
+  it('plotly-2020 resizing a chart of two histograms keeps their bins', () => {
+    const chart = histogram(datasetsOf('plotly-2020', {bins: 4}));
+    const expected = {edges: [0, 1, 2, 3, 4], counts: [12, 63, 2, 23]};
+
+    expect(bins(chart, 0)).toMatchObject(expected);
+    expect(bins(chart, 1)).toMatchObject(expected);
+    for (const [width, height] of [
+      [500, 300],
+      [500, 150],
+      [700, 400]
+    ]) {
+      chart.resize(width, height);
+      expect(bins(chart, 0)).toMatchObject(expected);
+      expect(bins(chart, 1)).toMatchObject(expected);
+      expectBarsOnEdges(chart, 'x', 0);
+      expectBarsOnEdges(chart, 'x', 1);
+    }
+  });
+
+  it('plotly-6200 a logarithmic bin axis draws bars on the edges, from an edge at 0', async () => {
+    const {values, options} = issue('plotly-6200');
+    const chart = histogram([{data: values as number[], ...options}], {
+      scales: {x: {type: 'logarithmic'}}
+    });
+    const x = chart.scales.x;
+
+    expect(x.type).toBe('logarithmic');
+    expect(bins(chart)).toMatchObject({edges: [0, 10, 20, 30, 40], counts: [5, 1, 1, 1]});
+    // 0 has no place on a log axis: the first bar starts where the axis does.
+    expect(span(bars(chart)[0])[0]).toBeCloseTo(chart.chartArea.left, 0);
+    for (const index of [1, 2, 3]) {
+      const [start, end] = span(bars(chart)[index]);
+      expect(start).toBeCloseTo(x.getPixelForValue(index * 10), 0);
+      expect(end).toBeCloseTo(x.getPixelForValue(index * 10 + 10), 0);
+    }
+    await pointer(chart, at(chart, 25, 0.5));
+    expect(active(chart)).toEqual([[0, 2]]);
+  });
+
+  describe('stacked histograms', () => {
+    const stacked = {scales: {x: {stacked: true}, y: {stacked: true}}};
+
+    it('plotly-4648 every tooltip item of a stack shows the same range', async () => {
+      const chart = histogram(datasetsOf('plotly-4648'), {
+        ...stacked,
+        interaction: {mode: 'index', intersect: false}
+      });
+
+      for (const index of [0, 1]) {
+        expect(bins(chart, index)).toMatchObject({
+          edges: [40, 45, 50, 55, 60],
+          counts: [1, 1, 1, 1]
+        });
+      }
+      const titles = ['[40, 45)', '[45, 50)', '[50, 55)', '[55, 60]'];
+      for (const [index, title] of titles.entries()) {
+        await pointer(chart, at(chart, 42.5 + index * 5, 0.5));
+        const text = tooltipText(chart);
+        expect(text.title).toEqual([title]);
+        expect(text.body).toEqual(['A: 1', 'B: 1']);
+      }
+    });
+
+    it('plotly-1864 datasets of different sizes stack on the same bins', () => {
+      const chart = histogram(datasetsOf('plotly-1864'), stacked);
+
+      expect(bins(chart, 0)).toMatchObject({edges: [0, 1, 2, 3, 4], counts: [1, 2, 2, 1]});
+      expect(bins(chart, 1)).toMatchObject({edges: [0, 1, 2, 3, 4], counts: [0, 1, 1, 1]});
+      const lower = bars(chart, 0);
+      const upper = bars(chart, 1);
+      for (const index of [1, 2, 3]) {
+        expect(span(upper[index])).toEqual(span(lower[index]));
+        expect(upper[index].base).toBeCloseTo(lower[index].y, 6);
+      }
+    });
   });
 });

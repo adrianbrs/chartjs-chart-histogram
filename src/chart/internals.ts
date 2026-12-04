@@ -1,8 +1,7 @@
 // The private Chart.js members this plugin relies on, typed in one place. They are not in
 // the published chart.js types; they are read from `BarController`, `DatasetController`
 // and the chart's `Config` at runtime. This file is the complete list of internal API the
-// plugin touches, and `internalMembers` and `configMembers` are checked against Chart.js
-// by a browser spec.
+// plugin touches, and test/browser/internals.spec.ts checks it against Chart.js.
 import {BarController} from 'chart.js';
 import type {Chart, Scale, UpdateMode} from 'chart.js';
 
@@ -51,14 +50,23 @@ export interface BarControllerInternals {
 /** The bar controller's prototype, to call the private members as `super` would. */
 export const barController = BarController.prototype as unknown as BarControllerInternals;
 
-/** The names above, for the spec that checks they still exist in Chart.js. */
-export const internalMembers: readonly (keyof BarControllerInternals)[] = [
-  '_dataCheck',
-  '_getRuler',
-  '_calculateBarIndexPixels',
-  '_calculateBarValuePixels',
-  'getContext'
-];
+/**
+ * The methods above and the number of parameters each declares, for the spec that checks
+ * them against Chart.js.
+ */
+export const internalMembers: Readonly<Record<keyof BarControllerInternals, number>> = {
+  _dataCheck: 0,
+  _getRuler: 0,
+  _calculateBarIndexPixels: 2,
+  _calculateBarValuePixels: 1,
+  getContext: 3
+};
+
+/**
+ * Private fields of a dataset controller that the histogram controller reads or sets:
+ * its meta, the array of its records, and whether Chart.js parses them.
+ */
+export const internalFields = ['_cachedMeta', '_data', '_parsing'] as const;
 
 /** The members of `chart.config` that resolve a dataset's options, as `configure()` does. */
 export interface ConfigInternals {

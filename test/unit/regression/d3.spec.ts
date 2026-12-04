@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {bin, expectEdges, issue, issueValues, sum} from '../helpers.js';
 
-// d3-array issues whose lesson is in the binning itself; d3 134 (dates) is P1. Data and
-// expectations come from test/data/issues/d3-<number>.json.
+// d3-array issues whose lesson is in the binning itself. Data and expectations come from
+// test/data/issues/d3-<number>.json.
 describe('d3 regressions', () => {
   it('d3-245 explicit edges are not replaced by the data extent', () => {
     const values = issueValues('d3-245');
@@ -97,4 +97,23 @@ describe('d3 regressions', () => {
     );
     expect(result.counts).toEqual([49, 3, 3, 0, 0, 0, 1]);
   });
+
+  it('d3-134 timestamps bin on explicit calendar edges', () => {
+    const values = issueValues('d3-134');
+    const edges = issue('d3-134').options?.bins as number[];
+    const result = bin(values, {bins: edges});
+    expect(result.edges).toEqual([
+      Date.UTC(2016, 0, 1),
+      Date.UTC(2016, 3, 1),
+      Date.UTC(2016, 6, 1),
+      Date.UTC(2016, 9, 1),
+      Date.UTC(2017, 0, 1)
+    ]);
+    // December 1 is in the last bin, which holds its upper edge.
+    expect(result.counts).toEqual([3, 3, 3, 3]);
+    expect(result.width).toBeNull();
+  });
+
+  // Date objects as values and edges, and calendar edges from a time scale.
+  it.todo('d3-134 Date objects as values and edges');
 });
