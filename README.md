@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/chartjs-chart-histogram)](https://www.npmjs.com/package/chartjs-chart-histogram)
 [![npm downloads](https://img.shields.io/npm/dm/chartjs-chart-histogram)](https://www.npmjs.com/package/chartjs-chart-histogram)
-[![License](https://img.shields.io/npm/l/chartjs-chart-histogram)](LICENSE)
+[![License](https://img.shields.io/npm/l/chartjs-chart-histogram)](LICENSE.md)
 [![CI](https://github.com/adrianbrs/chartjs-chart-histogram/actions/workflows/ci.yml/badge.svg)](https://github.com/adrianbrs/chartjs-chart-histogram/actions/workflows/ci.yml)
 [![Coverage Status](https://coveralls.io/repos/github/adrianbrs/chartjs-chart-histogram/badge.svg?branch=main)](https://coveralls.io/github/adrianbrs/chartjs-chart-histogram?branch=main)
 
