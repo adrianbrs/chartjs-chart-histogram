@@ -38,10 +38,11 @@ export default defineConfig({
       // Type declarations only, and the UMD entry, which the bundle smoke test covers.
       exclude: ['src/**/types.ts', 'src/index.umd.ts'],
       reporter: ['lcov', 'html', 'text-summary'],
-      // The binning core is fully covered by the Node tests alone. src/chart gets its
-      // threshold at the end of milestone M2.
+      // The binning core is fully covered by the Node tests alone. The chart layer is
+      // covered by the browser specs; a few defensive branches stay untested.
       thresholds: {
-        'src/core/**': {statements: 100, branches: 100, functions: 100, lines: 100}
+        'src/core/**': {statements: 100, branches: 100, functions: 100, lines: 100},
+        'src/chart/**': {branches: 90}
       }
     },
     // Spies never leak from one test into the next.
