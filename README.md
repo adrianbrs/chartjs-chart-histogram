@@ -8,9 +8,9 @@
 
 A histogram chart type for [Chart.js](https://www.chartjs.org) 4. Give it raw values: it picks the bins, counts the values in each, and draws every bar on its true bin edges on a numeric axis.
 
-**[Documentation](https://adrianbrs.github.io/chartjs-chart-histogram/)** · [Samples](https://adrianbrs.github.io/chartjs-chart-histogram/samples/basic) · [Options](https://adrianbrs.github.io/chartjs-chart-histogram/guide/options) · [API](https://adrianbrs.github.io/chartjs-chart-histogram/api/)
+**[Documentation](https://cerbaro.dev/chartjs-chart-histogram/)** · [Samples](https://cerbaro.dev/chartjs-chart-histogram/samples/basic) · [Options](https://cerbaro.dev/chartjs-chart-histogram/guide/options) · [API](https://cerbaro.dev/chartjs-chart-histogram/api/)
 
-![Two overlaid histograms of test scores](docs/public/overlay.png)
+![Two histogram charts. Left: bins of different widths with a kernel density curve, a dashed normal fit and a selected range of bins. Right: two overlaid datasets on shared bins in percent, each with its own density curve.](docs/public/showcase.png)
 
 ## Features
 
@@ -18,7 +18,7 @@ A histogram chart type for [Chart.js](https://www.chartjs.org) 4. Give it raw va
 - **Bars on the real edges.** The x axis is linear. Bins of different widths get bars of different widths, empty bins keep their place, and the pointer selects the bin under it.
 - **Counts, shares and densities.** `stat: 'count'`, `'relative'`, `'percent'` or `'density'`, forward or reverse `cumulative`, and optional `weights`.
 - **Several datasets.** Overlay histograms, share bins with `binGroup`, stack them, bin the values of another dataset with `source`, draw bins counted elsewhere, or mix in a line.
-- **Density curves.** A `density` dataset draws a kernel density estimate (matching scipy's `gaussian_kde`) or a normal curve over a histogram, scaled to its bars.
+- **Density curves.** A `histogramDensity` dataset draws a kernel density estimate (matching scipy's `gaussian_kde`) or a normal curve over a histogram, scaled to its bars.
 - **Bin selection.** The opt-in `HistogramSelection` plugin selects bins by click, shift-click or a dragged range, and styles them through the `selected` context flag.
 - **Headless binning.** `computeBins` and `computeDensity` work without Chart.js and without a DOM, from `chartjs-chart-histogram/core`.
 - **Typed and tested.** Written in TypeScript with no runtime dependencies. Tested in Node, Chromium, Firefox and WebKit.
@@ -77,7 +77,7 @@ import {computeBins} from 'chartjs-chart-histogram/core';
 const {edges, counts} = computeBins([120, 145, 98, 210, 175, 132]);
 ```
 
-See the [documentation](https://adrianbrs.github.io/chartjs-chart-histogram/) for every option, the binning rules, and samples of each feature.
+See the [documentation](https://cerbaro.dev/chartjs-chart-histogram/) for every option, the binning rules, and samples of each feature.
 
 ## Development
 
