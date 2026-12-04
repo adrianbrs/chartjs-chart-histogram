@@ -15,3 +15,11 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: 'development'
+    ignore:
+      # test/integration/typescript-min pins the oldest supported TypeScript, 4.7, and a
+      # new major or minor of TypeScript is a deliberate upgrade elsewhere too.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # The types of the oldest supported Node.js, 22.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
