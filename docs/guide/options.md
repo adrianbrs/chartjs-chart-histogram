@@ -42,7 +42,7 @@ Chart.defaults.datasets.histogram.bins = 20;
 | [`gap`](#gap)                       | `number`   | `0`     | Pixels between neighbouring bars           |
 | [`onBinsComputed`](#onbinscomputed) | `function` |         | Called after every binning with the result |
 
-Every bar option of Chart.js also works: `backgroundColor`, `borderColor`, `borderWidth`, `borderRadius`, `borderSkipped`, `hoverBackgroundColor`, `inflateAmount` and the rest, scriptable as usual. See [Styling](../samples/styling). The bar chart's category options `barPercentage`, `categoryPercentage`, `barThickness`, `maxBarThickness` and `grouped` have no effect: a bar always spans its bin.
+Every bar option of Chart.js also works: `backgroundColor`, `borderColor`, `borderWidth`, `borderRadius`, `borderSkipped`, `minBarLength`, `hoverBackgroundColor`, `inflateAmount` and the rest, scriptable as usual. See [Styling](../samples/styling), and [borders](#borders) and [minBarLength](#minbarlength) below for how they behave in a histogram. The bar chart's category options `barPercentage`, `categoryPercentage`, `barThickness`, `maxBarThickness` and `grouped` have no effect: a bar always spans its bin.
 
 ## bins
 
@@ -141,7 +141,15 @@ As in Chart.js, `parsing: {key: 'value'}` reads each value from object data. `pa
 
 ## gap
 
-Pixels left between neighbouring bars. The bins still touch; only the bars are drawn narrower. A bar is never thinner than 1 pixel. Samples: [Styling](../samples/styling#gap).
+Pixels left between neighbouring bars. The bins still touch; only the bars are drawn narrower. The gap never makes a bar thinner than 1 pixel: a bin narrower than the gap keeps a 1 pixel bar. Samples: [Styling](../samples/styling#gap).
+
+## Borders
+
+Neighbouring bars share an edge, so with `borderWidth` the line between them would be drawn twice, once by each bar. Without a `gap`, the plugin draws it once: the shorter bar of the two skips its border on that side, and the taller one keeps it, so the line also shows where the taller bar stands above its neighbour. It does this by adding sides to `borderSkipped`; the sides you skip yourself stay skipped. With a `gap`, the bars do not touch, and every bar draws all of its borders.
+
+## minBarLength
+
+The Chart.js option, in pixels: a bar shorter than this is drawn this long, so that a bin with few values stays visible next to tall ones. An empty bin still has no bar.
 
 ## onBinsComputed
 

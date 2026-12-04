@@ -104,9 +104,11 @@ describe('with other plugins', () => {
         for (const label of drawn) {
           const bar = bars(chart)[label.index];
           const [left, right] = span(bar);
+          // The label is centred on its bar.
           const center = label.rect.x + label.rect.w / 2;
           expect(center).toBeGreaterThan(left);
           expect(center).toBeLessThan(right);
+          expect(Math.abs(center - bar.x)).toBeLessThanOrEqual(1);
           // align 'end' puts the label above its anchor point.
           const anchorY = anchor === 'start' ? bar.base : bar.y;
           expect(label.rect.y + label.rect.h).toBeLessThanOrEqual(anchorY + 1);
@@ -130,18 +132,28 @@ describe('with other plugins', () => {
     });
   });
 
-  it('an annotation line at the mean sits on its value', () => {
+  it('annotation lines at the mean and the median sit on their values', () => {
     const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    const sorted = [...values].sort((a, b) => a - b);
+    const median = (sorted[199] + sorted[200]) / 2;
     const chart = histogram([{data: values, bins: 10}], {
       plugins: {
-        annotation: {annotations: {mean: {type: 'line', scaleID: 'x', value: mean}}}
+        annotation: {
+          annotations: {
+            mean: {type: 'line', scaleID: 'x', value: mean},
+            median: {type: 'line', scaleID: 'x', value: median}
+          }
+        }
       }
     });
-    const [line] = (
+    const lines = (
       annotationPlugin as unknown as {getAnnotations: (chart: Chart) => {x: number; x2: number}[]}
     ).getAnnotations(chart);
 
-    expect(line.x).toBeCloseTo(chart.scales.x.getPixelForValue(mean), 6);
-    expect(line.x2).toBeCloseTo(line.x, 6);
+    expect(mean).not.toBe(median);
+    for (const [index, value] of [mean, median].entries()) {
+      expect(lines[index].x).toBeCloseTo(chart.scales.x.getPixelForValue(value), 6);
+      expect(lines[index].x2).toBeCloseTo(lines[index].x, 6);
+    }
   });
 });

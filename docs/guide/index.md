@@ -42,6 +42,8 @@ import {HistogramController, HistogramElement} from 'chartjs-chart-histogram';
 Chart.register(HistogramController, HistogramElement, LinearScale, Tooltip, Legend);
 ```
 
+Without the registration, Chart.js throws `"histogram" is not a registered controller.` when the chart is created.
+
 ## Your first histogram
 
 ```js

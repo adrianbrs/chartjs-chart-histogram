@@ -40,6 +40,14 @@ Edges may have different widths. Use `stat: 'density'` with them, so that bar ar
 
 <<< @/examples/bins-function.ts
 
+## A cap on the bin count
+
+`maxBins`, 1000 by default, guards against a width or a rule that asks for far too many bins. Above it, the bins become `maxBins` equal bins and the console shows the warning `max-bins`.
+
+<Example name="max-bins" />
+
+<<< @/examples/max-bins.ts
+
 ## A logarithmic axis
 
 The bin axis can be logarithmic. A rule or a width gives bins of equal width in values, which look narrow at the right of a log axis; edges that are equal steps on the axis look even. See [the FAQ](../guide/faq#can-i-use-a-time-or-logarithmic-axis).
