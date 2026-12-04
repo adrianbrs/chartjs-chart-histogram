@@ -55,7 +55,7 @@ computeBins(values, {
 
 ## Density curves
 
-`computeDensity` is the curve that the [`density` dataset](../samples/density) draws, also without a chart:
+`computeDensity` is the curve that the [`histogramDensity` dataset](../samples/density) draws, also without a chart:
 
 ```js
 import {computeDensity} from 'chartjs-chart-histogram/core';

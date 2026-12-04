@@ -5,11 +5,11 @@ import type {WarningCode} from '../core/types.js';
  *
  * - `unequal-widths`: `stat: 'count'` on bins of different widths, where bar areas
  *   mislead and `stat: 'density'` is usually meant.
- * - `source-missing`: `source` names no other dataset (for a `density` dataset, no
+ * - `source-missing`: `source` names no other dataset (for a `histogramDensity` dataset, no
  *   histogram dataset); the histogram or the curve is empty.
  * - `group-options`: a member of a `binGroup` sets binning options of its own that differ
  *   from the first member's, which are used instead.
- * - `density-scale`: the source of a `density` dataset is cumulative, or has bins of
+ * - `density-scale`: the source of a `histogramDensity` dataset is cumulative, or has bins of
  *   different widths with a `stat` other than `'density'`; no curve is drawn.
  */
 export type ChartWarningCode =

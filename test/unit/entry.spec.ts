@@ -13,8 +13,8 @@ describe('entry points', () => {
   it('main entry exports the chart components, the helpers and the core functions', () => {
     expect(Object.keys(main).sort()).toEqual([
       'BinEdgeTicksPlugin',
-      'DensityController',
       'HistogramController',
+      'HistogramDensityController',
       'HistogramElement',
       'HistogramSelection',
       'binEdgeTicks',
@@ -25,7 +25,7 @@ describe('entry points', () => {
     expect(main.BinEdgeTicksPlugin.id).toBe('binEdgeTicks');
     expect(main.HistogramController.id).toBe('histogram');
     expect(main.HistogramElement.id).toBe('histogram');
-    expect(main.DensityController.id).toBe('density');
+    expect(main.HistogramDensityController.id).toBe('histogramDensity');
     expect(main.HistogramSelection.id).toBe('histogramSelection');
   });
 

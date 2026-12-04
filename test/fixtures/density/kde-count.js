@@ -12,7 +12,7 @@ export default {
     data: {
       datasets: [
         {
-          type: 'density',
+          type: 'histogramDensity',
           source: 1,
           data: [],
           borderColor: 'rgb(255, 99, 132)',

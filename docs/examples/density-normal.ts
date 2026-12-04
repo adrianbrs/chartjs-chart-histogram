@@ -2,12 +2,12 @@
 import type {ChartConfiguration} from 'chart.js';
 import {heights} from './data/index.js';
 
-const config: ChartConfiguration<'histogram' | 'density'> = {
+const config: ChartConfiguration<'histogram' | 'histogramDensity'> = {
   type: 'histogram',
   data: {
     datasets: [
       {
-        type: 'density',
+        type: 'histogramDensity',
         label: 'Normal curve',
         data: [],
         source: 1,

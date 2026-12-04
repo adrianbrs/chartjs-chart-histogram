@@ -3,7 +3,7 @@ import type {ChartConfiguration} from 'chart.js';
 import {waitingTimes} from './data/index.js';
 
 const curve = (label: string, bandwidth: 'scott' | 'silverman' | number, color: string) => ({
-  type: 'density' as const,
+  type: 'histogramDensity' as const,
   label,
   data: [],
   source: 'waiting',
@@ -11,7 +11,7 @@ const curve = (label: string, bandwidth: 'scott' | 'silverman' | number, color: 
   borderColor: color
 });
 
-const config: ChartConfiguration<'histogram' | 'density'> = {
+const config: ChartConfiguration<'histogram' | 'histogramDensity'> = {
   type: 'histogram',
   data: {
     datasets: [

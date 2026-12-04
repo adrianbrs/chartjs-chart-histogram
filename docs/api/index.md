@@ -7,7 +7,7 @@ The package has two entry points:
 | `chartjs-chart-histogram`      | The chart types, the element, the plugins, helpers, `computeBins` and `computeDensity` |
 | `chartjs-chart-histogram/core` | `computeBins`, `computeDensity` and their types only; no Chart.js                      |
 
-Both ship as ES modules and CommonJS, with TypeScript declarations. A UMD build for script tags is at `dist/chartjs-chart-histogram.umd.min.js`; it registers the `histogram` and `density` types when it loads and exposes the exports on the global `ChartHistogram`. The selection plugin stays off until you register `ChartHistogram.HistogramSelection`.
+Both ship as ES modules and CommonJS, with TypeScript declarations. A UMD build for script tags is at `dist/chartjs-chart-histogram.umd.min.js`; it registers the `histogram` and `histogramDensity` types when it loads and exposes the exports on the global `ChartHistogram`. The selection plugin stays off until you register `ChartHistogram.HistogramSelection`.
 
 ## HistogramController
 
@@ -27,12 +27,12 @@ It extends Chart.js's `BarController`. Its dataset options are listed in [Option
 
 The bar of a histogram. It draws like a `BarElement`, takes the same options under `options.elements.histogram`, and is hit anywhere along its bin, at any height. An empty bin is never hit.
 
-## DensityController
+## HistogramDensityController
 
-The `density` dataset type: a density curve over a histogram dataset. Register it beside the histogram:
+The `histogramDensity` dataset type: a density curve over a histogram dataset. Register it beside the histogram:
 
 ```js
-Chart.register(HistogramController, HistogramElement, DensityController);
+Chart.register(HistogramController, HistogramElement, HistogramDensityController);
 ```
 
 It extends Chart.js's `LineController`, so its dataset takes every line option. Its own options are `source`, `curve`, `bandwidth`, `kernel` and `points`; see [Density curves](../samples/density#options). Its `data` is ignored and may be `[]`. Points are hidden by default (`pointRadius: 0`).
@@ -139,11 +139,11 @@ options: {interaction: {mode: 'bin', intersect: false}}
 | `Stat`, `Closed`, `Cumulative`        | The values of `stat`, `closed` and `cumulative`                                                                  |
 | `WarningCode`, `ChartWarningCode`     | The [warning](../guide/warnings) codes of `computeBins`, and of the chart                                        |
 | `BinEdgeTicksOptions`                 | The options of `BinEdgeTicksPlugin`                                                                              |
-| `DensityDatasetOptions`               | Every option of a density dataset: the line options and `DensityControllerOptions`                               |
-| `DensityControllerOptions`            | The options of a density dataset, without the line options                                                       |
+| `HistogramDensityDatasetOptions`      | Every option of a density dataset: the line options and `HistogramDensityControllerOptions`                      |
+| `HistogramDensityControllerOptions`   | The options of a density dataset, without the line options                                                       |
 | `DensityOptions`, `DensityResult`     | The options and the result of `computeDensity`                                                                   |
 | `DensityCurve`, `Bandwidth`, `Kernel` | The values of `curve`, `bandwidth` and `kernel`                                                                  |
 | `HistogramSelectionOptions`           | The options of `HistogramSelection`                                                                              |
 | `BinSelection`                        | What `onSelect` receives: `{datasetIndex, start, end, bins, total}`                                              |
 
-Importing the package also adds the `histogram` and `density` types to Chart.js's TypeScript types, so `ChartConfiguration<'histogram' | 'density'>` and `ChartDataset<'histogram'>` know every option. It adds an optional `id` to every dataset, `selected` to the scriptable context, and `histogramSelection` to the plugin options.
+Importing the package also adds the `histogram` and `histogramDensity` types to Chart.js's TypeScript types, so `ChartConfiguration<'histogram' | 'histogramDensity'>` and `ChartDataset<'histogram'>` know every option. It adds an optional `id` to every dataset, `selected` to the scriptable context, and `histogramSelection` to the plugin options.

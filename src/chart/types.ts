@@ -112,9 +112,9 @@ export type HistogramDatasetOptions = Omit<
   HistogramOptions;
 
 /**
- * The options of a `density` dataset, besides the line styling options.
+ * The options of a `histogramDensity` dataset, besides the line styling options.
  */
-export interface DensityControllerOptions {
+export interface HistogramDensityControllerOptions {
   /**
    * The histogram dataset to draw the curve of: a dataset index, or the `id` of a dataset.
    * The curve uses that histogram's values, weights and bin range, and is scaled to its
@@ -132,10 +132,11 @@ export interface DensityControllerOptions {
 }
 
 /**
- * Options of a `density` dataset: the line options of Chart.js, and the curve's own.
+ * Options of a `histogramDensity` dataset: the line options of Chart.js, and the curve's own.
  * Points are hidden by default (`pointRadius: 0`).
  */
-export type DensityDatasetOptions = LineControllerDatasetOptions & DensityControllerOptions;
+export type HistogramDensityDatasetOptions = LineControllerDatasetOptions &
+  HistogramDensityControllerOptions;
 
 /** Options of the `binEdgeTicks` plugin, under `options.plugins.binEdgeTicks`. */
 export interface BinEdgeTicksOptions {
@@ -201,9 +202,9 @@ declare module 'chart.js' {
       parsedDataType: HistogramBin;
       scales: keyof CartesianScaleTypeRegistry;
     };
-    density: {
+    histogramDensity: {
       chartOptions: LineControllerChartOptions;
-      datasetOptions: DensityDatasetOptions;
+      datasetOptions: HistogramDensityDatasetOptions;
       // The curve is computed; the dataset's own `data` is ignored and may be empty.
       defaultDataPoint: never;
       metaExtensions: object;

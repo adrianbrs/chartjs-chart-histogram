@@ -28,6 +28,9 @@ console.log(`tree-shake: core ok, ${String(core.code.length)} bytes`);
 const histogram = await bundle('entry-histogram.js', ['chart.js', 'chart.js/helpers']);
 assert.ok(histogram.code.includes("'histogram'"), 'lost the histogram controller');
 assert.ok(!histogram.code.includes("id: 'histogramSelection'"), 'contains the selection plugin');
-assert.ok(!histogram.code.includes('DensityController'), 'contains the density controller');
+assert.ok(
+  !histogram.code.includes('HistogramDensityController'),
+  'contains the density controller'
+);
 assert.ok(!histogram.code.includes('computeDensity'), 'contains computeDensity');
 console.log(`tree-shake: histogram ok, ${String(histogram.code.length)} bytes`);

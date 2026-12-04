@@ -8,7 +8,7 @@ export default {
     data: {
       datasets: [
         {
-          type: 'density',
+          type: 'histogramDensity',
           source: 1,
           curve: 'normal',
           data: [],
