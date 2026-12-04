@@ -3,7 +3,7 @@
 // The page shows the same file as code, so the code a reader sees is the code that runs.
 import {Chart, registerables} from 'chart.js';
 import type {ChartConfiguration} from 'chart.js';
-import {HistogramController, HistogramElement} from 'chartjs-chart-histogram';
+import {DensityController, HistogramController, HistogramElement} from 'chartjs-chart-histogram';
 import annotationPlugin from 'chartjs-plugin-annotation';
 import zoomPlugin from 'chartjs-plugin-zoom';
 import {useData} from 'vitepress';
@@ -17,6 +17,7 @@ Chart.register(
   ...registerables,
   HistogramController,
   HistogramElement,
+  DensityController,
   annotationPlugin,
   zoomPlugin
 );

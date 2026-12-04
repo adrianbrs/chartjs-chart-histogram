@@ -50,12 +50,12 @@ The documentation lives in `docs/`: VitePress pages, and one file per chart in `
 
 ### Unit specs of the core
 
-| Folder                 | What it checks                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| `test/unit/core`       | One spec per module, plus `degenerate.spec.ts` for the plan's edge-case tables       |
-| `test/unit/properties` | Properties with `fast-check`: 100 runs locally, `FC_NUM_RUNS=1000` in CI             |
-| `test/unit/parity`     | numpy goldens (`test/golden/numpy`) and ten hand-computed cases (`test/golden/hand`) |
-| `test/unit/regression` | One test per Highcharts, Plotly and d3 issue, with the data in `test/data/issues`    |
+| Folder                 | What it checks                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `test/unit/core`       | One spec per module, plus `degenerate.spec.ts` for the plan's edge-case tables                                      |
+| `test/unit/properties` | Properties with `fast-check`: 100 runs locally, `FC_NUM_RUNS=1000` in CI                                            |
+| `test/unit/parity`     | numpy and scipy goldens (`test/golden/numpy`, `test/golden/scipy`) and ten hand-computed cases (`test/golden/hand`) |
+| `test/unit/regression` | One test per Highcharts, Plotly and d3 issue, with the data in `test/data/issues`                                   |
 
 When fast-check finds a counterexample, copy it into a named unit test before fixing the code.
 
@@ -63,13 +63,20 @@ When fast-check finds a counterexample, copy it into a named unit test before fi
 
 `test/golden/numpy/<dataset>.json` holds numpy's edges and counts for the datasets in `test/data/datasets.ts`, for the seven rules, fixed counts of 5 and 10, and each dataset's own cases. The parity spec rebuilds every dataset and checks its size and checksum first, so a changed generator fails with "dataset changed". Differences from numpy are listed, with their reason, in `ALLOWED` in `test/unit/parity/numpy.spec.ts`; any other difference fails.
 
-Regenerate the goldens when a dataset changes (never in CI). It needs Python 3 and the numpy version in `scripts/requirements.txt`:
+### scipy goldens
+
+`test/golden/scipy/<dataset>.json` holds `scipy.stats.gaussian_kde` curves for the same datasets: the Scott and Silverman rules, a fixed bandwidth and a domain, and the normal curve of `scipy.stats.norm.fit`, with 128 points each. For datasets of up to 10,000 values it also records the bandwidth computed from the exact sample variance, in rational numbers. `test/unit/parity/scipy.spec.ts` compares `computeDensity` with them; its `ALLOWED` and `IMPRECISE` lists hold the differences, with their reasons.
+
+### Regenerating the goldens
+
+Regenerate the goldens when a dataset changes (never in CI). It needs Python 3 and the numpy and scipy versions in `scripts/requirements.txt`:
 
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -r scripts/requirements.txt
 node --experimental-strip-types scripts/datasets.ts .golden-data
 .venv/bin/python scripts/golden-numpy.py .golden-data
+.venv/bin/python scripts/golden-scipy.py .golden-data
 ```
 
 ## Code from other projects

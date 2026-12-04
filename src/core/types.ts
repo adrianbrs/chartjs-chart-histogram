@@ -28,7 +28,7 @@ export type Closed = 'left' | 'right';
 export type Cumulative = false | 'forward' | 'reverse';
 
 /**
- * Codes of the warnings that `computeBins` reports through `onWarn`.
+ * Codes of the warnings that `computeBins` and `computeDensity` report through `onWarn`.
  */
 export type WarningCode =
   | 'invalid-bins'
@@ -41,7 +41,8 @@ export type WarningCode =
   | 'precision'
   | 'invalid-option'
   | 'invalid-weights'
-  | 'invalid-prebinned';
+  | 'invalid-prebinned'
+  | 'density-degenerate';
 
 /**
  * What a `bins` function receives.
@@ -113,4 +114,65 @@ export interface BinResult {
    * invalid weight. For pre-binned records, the number of records left out.
    */
   dropped: number;
+}
+
+/**
+ * The curve `computeDensity` draws: a kernel density estimate, or the normal distribution
+ * with the data's mean and standard deviation.
+ */
+export type DensityCurve = 'kde' | 'normal';
+
+/** The kernel of a density estimate. */
+export type Kernel = 'gaussian';
+
+/**
+ * The bandwidth of a density estimate: a rule that picks it from the data, as
+ * `scipy.stats.gaussian_kde` does, or a fixed bandwidth in data units.
+ */
+export type Bandwidth = 'scott' | 'silverman' | number;
+
+/**
+ * Options of `computeDensity`.
+ */
+export interface DensityOptions {
+  /** A kernel density estimate, or a normal curve. Default `'kde'`. */
+  curve?: DensityCurve;
+  /** The kernel of the estimate. Default and only value `'gaussian'`. */
+  kernel?: Kernel;
+  /**
+   * The kernel's standard deviation, in data units, or the rule that picks it. Default
+   * `'scott'`. Ignored by the normal curve.
+   */
+  bandwidth?: Bandwidth;
+  /** Number of points on the curve, at least 2. Default 512. */
+  points?: number;
+  /**
+   * The range of the curve, `[min, max]`. Values outside it are dropped. Default: from 3
+   * bandwidths (for the normal curve, 3 standard deviations) below the smallest value to
+   * as far above the largest.
+   */
+  domain?: readonly [number, number];
+  /**
+   * One weight per value, by index, read as `computeBins` reads them. A value with a
+   * missing, non-finite or negative weight is dropped.
+   */
+  weights?: ArrayLike<unknown>;
+  /**
+   * Called once for each problem found in the options or the data. Without it, warnings go
+   * to `console.warn`.
+   */
+  onWarn?: (code: WarningCode, message: string) => void;
+}
+
+/**
+ * A density curve: `points` evenly spaced positions and the density at each. Over the
+ * whole number line the density integrates to 1.
+ */
+export interface DensityResult {
+  /** Positions, in increasing order. Empty when there is no curve. */
+  x: number[];
+  /** The density at each position. */
+  y: number[];
+  /** The kernel's standard deviation, in data units; `null` for a normal curve or none. */
+  bandwidth: number | null;
 }

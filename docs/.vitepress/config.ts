@@ -18,13 +18,13 @@ const samples = [
   ['Weights', 'weights'],
   ['Pre-binned data', 'prebinned'],
   ['With a line', 'mixed'],
+  ['Density curves', 'density'],
+  ['Selecting bins', 'selection'],
   ['Number formats', 'locale']
 ] as const;
 
 const recipes = [
   ['Mean and median lines', 'mean-median'],
-  ['Normal curve', 'normal-curve'],
-  ['Selecting a bin', 'select-bin'],
   ['Other plugins', 'plugins'],
   ['React and Vue', 'frameworks'],
   ['Server-side rendering', 'server-side']

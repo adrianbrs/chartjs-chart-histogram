@@ -3,7 +3,10 @@ import {beforeAll, describe, expect, it} from 'vitest';
 
 interface UmdGlobals {
   Chart: typeof ChartType;
-  ChartHistogram: {getBins: (chart: ChartType, index: number) => {counts: number[]} | undefined};
+  ChartHistogram: {
+    getBins: (chart: ChartType, index: number) => {counts: number[]} | undefined;
+    HistogramSelection: {id: string};
+  };
 }
 
 function load(src: string): Promise<void> {
@@ -31,6 +34,12 @@ describe('UMD bundle', () => {
   it('registers the chart type on the global Chart when loaded', () => {
     expect(globals.Chart.registry.getController('histogram')).toBeDefined();
     expect(globals.Chart.registry.getElement('histogram')).toBeDefined();
+    expect(globals.Chart.registry.getController('density')).toBeDefined();
+  });
+
+  it('exposes the selection plugin without registering it', () => {
+    expect(globals.ChartHistogram.HistogramSelection.id).toBe('histogramSelection');
+    expect(globals.Chart.registry.plugins.get('histogramSelection')).toBeUndefined();
   });
 
   it('renders a histogram', () => {
@@ -46,6 +55,9 @@ describe('UMD bundle', () => {
 
     expect(globals.ChartHistogram.getBins(chart, 0)?.counts).toEqual([1, 2, 3, 3]);
     expect(chart.getDatasetMeta(0).data).toHaveLength(4);
+    chart.data.datasets.push({type: 'density', data: [], source: 0, points: 64} as never);
+    chart.update();
+    expect(chart.getDatasetMeta(1).data).toHaveLength(64);
     chart.destroy();
     canvas.remove();
   });
