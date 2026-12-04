@@ -10,7 +10,7 @@ const samples = [
   ['Cumulative', 'cumulative'],
   ['Styling', 'styling'],
   ['Horizontal', 'horizontal'],
-  ['Ticks on bin edges', 'ticks'],
+  ['Ticks', 'ticks'],
   ['Tooltips and interaction', 'interaction'],
   ['Several datasets', 'datasets'],
   ['Shared bins', 'groups'],
@@ -72,7 +72,8 @@ export default defineConfig({
             {text: 'Binning without a chart', link: '/guide/core'},
             {text: 'Warnings', link: '/guide/warnings'},
             {text: 'FAQ', link: '/guide/faq'},
-            {text: 'Differences from numpy and others', link: '/guide/differences'}
+            {text: 'Differences from numpy and others', link: '/guide/differences'},
+            {text: 'Migrating to 2.0', link: '/guide/migration'}
           ]
         }
       ],
