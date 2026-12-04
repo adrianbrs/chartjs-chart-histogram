@@ -1,0 +1,14 @@
+{
+  "name": "h01-five-bins",
+  "description": "Highcharts 8554: 5 bins over [39, 60]",
+  "values": [39, 50, 60],
+  "runs": [
+    {
+      "options": {
+        "bins": 5
+      },
+      "edges": [39, 43.2, 47.4, 51.6, 55.8, 60],
+      "counts": [1, 0, 1, 0, 1]
+    }
+  ]
+}

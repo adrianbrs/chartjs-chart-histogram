@@ -1,0 +1,14 @@
+{
+  "name": "h04-two-values",
+  "description": "Plotly 2393: two values, two bars",
+  "values": [4, 1],
+  "runs": [
+    {
+      "options": {
+        "bins": 2
+      },
+      "edges": [1, 2.5, 4],
+      "counts": [1, 1]
+    }
+  ]
+}

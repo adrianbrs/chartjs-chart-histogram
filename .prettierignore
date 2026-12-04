@@ -5,3 +5,5 @@ pnpm-lock.yaml
 LICENSE.md
 docs/.vitepress/cache
 docs/.vitepress/dist
+# Written by scripts/golden-numpy.py
+test/golden/numpy

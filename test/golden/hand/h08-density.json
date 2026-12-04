@@ -1,0 +1,17 @@
+{
+  "name": "h08-density",
+  "description": "Unequal widths: density 1 / (4 * 1) and 3 / (4 * 2); the area is 1",
+  "values": [0, 1, 2, 3],
+  "runs": [
+    {
+      "options": {
+        "bins": [0, 1, 3],
+        "stat": "density"
+      },
+      "edges": [0, 1, 3],
+      "counts": [1, 3],
+      "values": [0.25, 0.375],
+      "width": null
+    }
+  ]
+}

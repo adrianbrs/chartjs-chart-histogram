@@ -1,0 +1,14 @@
+{
+  "name": "h02-fixed-width",
+  "description": "Highcharts 23431: width 1 keeps the maximum off the last edge",
+  "values": [6, 7, 8, 9],
+  "runs": [
+    {
+      "options": {
+        "binWidth": 1
+      },
+      "edges": [6, 7, 8, 9, 10],
+      "counts": [1, 1, 1, 1]
+    }
+  ]
+}

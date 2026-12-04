@@ -1,0 +1,22 @@
+{
+  "name": "h06-closed-side",
+  "description": "Values on interior edges, for each closed side",
+  "values": [1, 2, 2, 3, 3, 3],
+  "runs": [
+    {
+      "options": {
+        "bins": [1, 2, 3]
+      },
+      "edges": [1, 2, 3],
+      "counts": [1, 5]
+    },
+    {
+      "options": {
+        "bins": [1, 2, 3],
+        "closed": "right"
+      },
+      "edges": [1, 2, 3],
+      "counts": [3, 3]
+    }
+  ]
+}

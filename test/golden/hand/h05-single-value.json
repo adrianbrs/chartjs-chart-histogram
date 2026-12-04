@@ -1,0 +1,13 @@
+{
+  "name": "h05-single-value",
+  "description": "One value: one bin of width 1 centered on it",
+  "values": [5],
+  "runs": [
+    {
+      "options": {},
+      "edges": [4.5, 5.5],
+      "counts": [1],
+      "width": 1
+    }
+  ]
+}

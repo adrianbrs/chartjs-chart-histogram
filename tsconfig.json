@@ -19,7 +19,9 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     /* Rollup builds the output */
-    "noEmit": true
+    "noEmit": true,
+    /* scripts/*.ts run in Node with type stripping, which needs the .ts extension */
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "test", "scripts", "*.config.ts"]
 }

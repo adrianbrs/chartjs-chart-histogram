@@ -1,0 +1,15 @@
+{
+  "name": "h10-negative-null",
+  "description": "Highcharts 22600: negative values and a null; Sturges on n = 3 gives 3 bins of width 2/3",
+  "values": [-3, -2, -1, null],
+  "runs": [
+    {
+      "options": {
+        "bins": "sturges"
+      },
+      "edges": [-3, -2.3333333333333335, -1.6666666666666667, -1],
+      "counts": [1, 1, 1],
+      "dropped": 1
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "h09-reverse-percent",
+  "description": "Running total from the right, in percent, starting at 100",
+  "values": [1, 1, 2, 4],
+  "runs": [
+    {
+      "options": {
+        "bins": 3,
+        "cumulative": "reverse",
+        "stat": "percent"
+      },
+      "edges": [1, 2, 3, 4],
+      "counts": [2, 1, 1],
+      "values": [100, 50, 25]
+    }
+  ]
+}
