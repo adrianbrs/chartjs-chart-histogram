@@ -209,6 +209,41 @@ describe('HistogramSelection', () => {
       expect(onSelect.mock.calls[0][0]?.bins).toEqual([1, 2, 3]);
     });
 
+    it('follows the pointer over other elements and past the chart area', () => {
+      const {chart, onSelect} = selectable({mode: 'range'});
+      const rect = chart.canvas.getBoundingClientRect();
+      // An element away from the canvas: its events carry offsets from its own corner.
+      const other = document.createElement('div');
+      other.style.cssText = `position: fixed; left: ${String(rect.left + 40)}px; top: 0; width: 1px; height: 1px`;
+      document.body.append(other);
+      const fire = (target: EventTarget, type: string, point: Point) => {
+        target.dispatchEvent(
+          new MouseEvent(type, {
+            bubbles: true,
+            button: 0,
+            clientX: rect.left + point.x,
+            clientY: rect.top + point.y,
+            view: window
+          })
+        );
+      };
+
+      try {
+        fire(chart.canvas, 'mousedown', at(chart, 1.6, 0.5));
+        fire(other, 'mousemove', at(chart, 3.2, 0.5));
+        fire(other, 'mouseup', at(chart, 3.2, 0.5));
+        fire(chart.canvas, 'mousedown', at(chart, 1.6, 0.5));
+        fire(other, 'mouseup', {x: rect.width + 100, y: at(chart, 0, 0.5).y});
+      } finally {
+        other.remove();
+      }
+
+      expect(onSelect.mock.calls.map((call) => call[0]?.bins)).toEqual([
+        [1, 2, 3],
+        [1, 2, 3, 4]
+      ]);
+    });
+
     it('shades the band behind the bars, during the drag and after', () => {
       const {chart} = selectable(
         {mode: 'range', backgroundColor: 'rgb(0, 200, 0)'},

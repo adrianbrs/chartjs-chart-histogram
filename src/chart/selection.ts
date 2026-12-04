@@ -188,7 +188,10 @@ function modifierPressed(options: HistogramSelectionOptions, event: MouseEvent):
 function attach(chart: Chart): () => void {
   const canvas = chart.canvas;
   const document = canvas.ownerDocument;
-  const position = (event: MouseEvent) => getRelativePosition(event, chart);
+  // From the client coordinates alone: Chart.js prefers the event's offsets, but those of
+  // a move over another element are from that element's corner, not the canvas's.
+  const position = (event: MouseEvent) =>
+    getRelativePosition({clientX: event.clientX, clientY: event.clientY} as MouseEvent, chart);
 
   const move = (event: MouseEvent) => {
     const state = states.get(chart);
