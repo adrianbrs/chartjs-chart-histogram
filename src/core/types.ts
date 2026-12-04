@@ -4,6 +4,26 @@
 export type Rule = 'sqrt' | 'sturges' | 'rice' | 'scott' | 'fd' | 'doane' | 'auto';
 
 /**
+ * What a `bins` function receives.
+ */
+export interface BinCountContext {
+  /** The valid values. */
+  values: readonly number[];
+  count: number;
+  min: number;
+  max: number;
+}
+
+/**
+ * Binning options.
+ *
+ * Spike subset: a count, explicit edges, a function, or the `sqrt` rule (also the default).
+ */
+export interface BinOptions {
+  bins?: number | 'sqrt' | readonly number[] | ((ctx: BinCountContext) => number);
+}
+
+/**
  * The result of binning one array of values.
  */
 export interface BinResult {

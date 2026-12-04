@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {computeBins} from '../../../src/core/index.js';
 
 // The contract of the placeholder. Milestone M1 replaces these with the real cases.
+// SPIKE (M0): the spike binning defaults to ceil(sqrt(n)) bins, so these ask for one.
 describe('computeBins', () => {
   it('returns the documented result shape', () => {
     const result = computeBins([1, 2, 3]);
@@ -30,7 +31,7 @@ describe('computeBins', () => {
   });
 
   it('counts every valid value', () => {
-    const result = computeBins([4, 1, 9, 1]);
+    const result = computeBins([4, 1, 9, 1], {bins: 1});
 
     expect(result.edges).toEqual([1, 9]);
     expect(result.counts).toEqual([4]);
@@ -39,7 +40,7 @@ describe('computeBins', () => {
   });
 
   it('drops entries that are not finite numbers', () => {
-    const result = computeBins([1, null, NaN, undefined, Infinity, -Infinity, 3]);
+    const result = computeBins([1, null, NaN, undefined, Infinity, -Infinity, 3], {bins: 1});
 
     expect(result.counts).toEqual([2]);
     expect(result.edges).toEqual([1, 3]);

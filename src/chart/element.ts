@@ -3,8 +3,22 @@ import {BarElement} from 'chart.js';
 /**
  * One bar of a histogram.
  *
- * Placeholder: it draws as a bar. Milestone M2 adds hit testing over the whole bin.
+ * It draws as a bar. The pointer selects it anywhere along its bin, at any height,
+ * and never when the bin is empty.
  */
 export class HistogramElement extends BarElement {
   static override id = 'histogram';
+
+  /** Set by the controller: the bin holds nothing to draw. */
+  declare empty: boolean | undefined;
+
+  override inRange(mouseX: number, mouseY: number, useFinalPosition?: boolean): boolean {
+    if (this.empty) {
+      return false;
+    }
+    const {horizontal} = this.getProps(['horizontal'], useFinalPosition);
+    return horizontal
+      ? this.inYRange(mouseY, useFinalPosition)
+      : this.inXRange(mouseX, useFinalPosition);
+  }
 }

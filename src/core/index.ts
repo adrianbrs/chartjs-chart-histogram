@@ -1,2 +1,2 @@
 export {computeBins} from './computeBins.js';
-export type {BinResult, Rule} from './types.js';
+export type {BinCountContext, BinOptions, BinResult, Rule} from './types.js';
