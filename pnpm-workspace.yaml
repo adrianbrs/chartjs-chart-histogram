@@ -6,3 +6,5 @@ packages:
 allowBuilds:
   '@swc/core': true
   canvas: true
+  # The docs' Vite; its script checks that the platform binary is installed.
+  esbuild: true

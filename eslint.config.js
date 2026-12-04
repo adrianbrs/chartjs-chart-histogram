@@ -26,6 +26,12 @@ export default defineConfig(
     extends: [tseslint.configs.disableTypeChecked]
   },
   {
+    // These import the built package (dist/), which lint runs before. `pnpm test:types`
+    // and `pnpm test:integration` type-check them against it.
+    files: ['test/types/**', 'test/integration/**'],
+    extends: [tseslint.configs.disableTypeChecked]
+  },
+  {
     // Scripts and integration packages run in Node.
     files: ['scripts/**/*.js', 'test/integration/**/*.js', 'test/integration/**/*.cjs'],
     languageOptions: {

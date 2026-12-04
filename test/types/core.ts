@@ -3,10 +3,8 @@ import {computeBins} from 'chartjs-chart-histogram/core';
 import type {BinResult, WarningCode} from 'chartjs-chart-histogram/core';
 
 // The usual exact-equality check of two types.
-/* eslint-disable @typescript-eslint/no-unnecessary-type-parameters */
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
-/* eslint-enable @typescript-eslint/no-unnecessary-type-parameters */
 
 export const result = computeBins([1, 2, 3, null], {
   bins: 'auto',
