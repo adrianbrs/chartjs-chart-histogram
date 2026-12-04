@@ -10,12 +10,16 @@ describe('entry points', () => {
     expect(core).toBeDefined();
   });
 
-  it('main entry exports the controller, the element and computeBins', () => {
+  it('main entry exports the chart components, the helpers and computeBins', () => {
     expect(Object.keys(main).sort()).toEqual([
+      'BinEdgeTicksPlugin',
       'HistogramController',
       'HistogramElement',
-      'computeBins'
+      'binEdgeTicks',
+      'computeBins',
+      'getBins'
     ]);
+    expect(main.BinEdgeTicksPlugin.id).toBe('binEdgeTicks');
     expect(main.HistogramController.id).toBe('histogram');
     expect(main.HistogramElement.id).toBe('histogram');
   });

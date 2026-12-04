@@ -10,23 +10,25 @@ describe('registration', () => {
     expect(Chart.registry.getElement('histogram')).toBe(HistogramElement);
   });
 
-  it('inherits the bar defaults and uses its own element', () => {
+  it('has the histogram defaults on top of the bar defaults, and its own element', () => {
     expect(Chart.defaults.datasets.histogram).toMatchObject({
       dataElementType: 'histogram',
+      bins: 'auto',
+      closed: 'left',
+      maxBins: 1000,
+      stat: 'count',
+      cumulative: false,
+      gap: 0,
+      // Inherited from the bar chart, and ignored.
       grouped: true
     });
     expect(Chart.defaults.elements.histogram).toMatchObject({borderWidth: 0});
   });
 
-  // The placeholder controller still uses the bar chart's category axis; the labels go
-  // away in milestone M2.
-  it('draws one HistogramElement per data point', () => {
+  it('draws one HistogramElement per bin', () => {
     const chart = acquireChart({
       type: 'histogram',
-      data: {
-        labels: ['a', 'b', 'c'],
-        datasets: [{data: [1, 2, 3]}]
-      }
+      data: {datasets: [{data: [1, 2, 3, 4, 5, 6], bins: 3}]}
     });
 
     expect(chart).toBeValidChart();

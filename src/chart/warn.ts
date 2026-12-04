@@ -1,0 +1,37 @@
+import type {WarningCode} from '../core/types.js';
+
+/**
+ * Warning codes of the chart layer, besides those of the core.
+ *
+ * - `unequal-widths`: `stat: 'count'` on bins of different widths, where bar areas
+ *   mislead and `stat: 'density'` is usually meant.
+ */
+export type ChartWarningCode = WarningCode | 'unequal-widths';
+
+/** The codes already shown, per chart. Weak, so a destroyed chart leaves nothing behind. */
+const shown = new WeakMap<object, Set<string>>();
+
+/**
+ * Shows a warning in the console once per chart and code: a chart updates many times, and
+ * the same bad option would otherwise warn on every update.
+ * @param chart - the chart the warning belongs to
+ * @param datasetIndex - the dataset that raised it
+ */
+export function warnOnce(
+  chart: object,
+  datasetIndex: number,
+  code: ChartWarningCode,
+  message: string
+): void {
+  let codes = shown.get(chart);
+  if (!codes) {
+    codes = new Set();
+    shown.set(chart, codes);
+  }
+  if (codes.has(code)) {
+    return;
+  }
+  codes.add(code);
+  // eslint-disable-next-line no-console -- warnings are the plugin's only error channel
+  console.warn(`chartjs-chart-histogram: dataset ${String(datasetIndex)}: ${message} (${code})`);
+}
