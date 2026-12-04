@@ -16,7 +16,7 @@ const config: ChartConfiguration<'histogram'> = {
         // Called on every update that bins the data, before the chart is drawn.
         onBinsComputed({counts, width, rule, dropped}: BinsComputedEvent) {
           const total = counts.reduce((sum, count) => sum + count, 0);
-          summary = `${String(counts.length)} bins of ${width?.toFixed(2) ?? 'mixed'} min (rule ${String(rule)}), ${String(total)} values, ${String(dropped)} left out`;
+          summary = `${String(counts.length)} bins of ${width?.toFixed(2) ?? 'mixed'} min (rule ${rule}), ${String(total)} values, ${String(dropped)} left out`;
         }
       }
     ]

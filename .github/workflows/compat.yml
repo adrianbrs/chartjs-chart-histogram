@@ -43,8 +43,10 @@ jobs:
       # place ticks and text differently.
       - name: Test
         run: pnpm vitest run --project unit --project chromium --browser.headless --exclude test/browser/fixtures.spec.ts
-      - name: Type check
-        run: pnpm typecheck
+      # The published declarations against this version's types, as a user's project
+      # compiles them. The sources and specs are type-checked against the newest only.
+      - name: Type tests
+        run: pnpm build && pnpm test:types
 
   ssr:
     name: Server-side rendering (Node ${{ matrix.node }})
