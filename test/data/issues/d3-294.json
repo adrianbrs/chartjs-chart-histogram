@@ -1,0 +1,25 @@
+{
+  "id": "d3-294",
+  "tracker": "d3/d3-array",
+  "issue": 294,
+  "url": "https://github.com/d3/d3-array/issues/294",
+  "title": "regression: d3.bin's last bin is twice as wide when the maximum is a threshold",
+  "state": "open",
+  "summary": "In d3-array 3.2.5, when the maximum value sits on a threshold, d3 extends the domain with Math.ceil(x1 * -step) + 1; 0.07 * 100 is 7.000000000000001, so the ceil overshoots and the last bin [0.07, 0.09] is twice as wide as the others.",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "issue body",
+  "values": [0, 0.07],
+  "datasets": null,
+  "originalOptions": {
+    "thresholds": 7
+  },
+  "options": {
+    "bins": [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08]
+  },
+  "reproduction": "",
+  "observed": "3.2.5: [[0, 0.01], [0.01, 0.02], ..., [0.06, 0.07], [0.07, 0.09]]. 3.2.4 gave [0.07, 0.08] for the last bin. Same for thresholds(50) on [0, 1.1]: last bin [1.1, 1.14] instead of [1.1, 1.12].",
+  "expected": "8 bins, each 0.01 wide, edges exactly as given; counts [1, 0, 0, 0, 0, 0, 0, 1]; the last bin is [0.07, 0.08].",
+  "notes": "Why explicit edges: d3's count 7 produced 8 bins (d3 adds a bin when the maximum is on a threshold), so {bins: 7} is not the same bin count. Variants worth testing: (a) {bins: 7}: 7 equal bins, edges 0 to 0.07, the last edge exactly 0.07 (the max, not a product), counts [1, 0, 0, 0, 0, 0, 1]; Math.floor(0.07 / 0.01) is 7 (0.07 / 0.01 = 7.000000000000001), so the max must be clamped into bin 6. (b) {binWidth: 0.01}: floor((0.07 - 0) / 0.01) + 1 = floor(7.000000000000001) + 1 = 8 bins [0, 0.01) ... [0.07, 0.08), counts [1, 0, 0, 0, 0, 0, 0, 1]. (c) Second case from the issue: values [0, 1.1], d3 thresholds(50); explicit edges 0, 0.02, ..., 1.12 (57 edges, 56 bins, written as decimal literals), counts bin 0 = 1, bin 55 [1.1, 1.12] = 1; or {binWidth: 0.02}: 1.1 / 0.02 = 55 exactly, so 56 bins with the same counts."
+}

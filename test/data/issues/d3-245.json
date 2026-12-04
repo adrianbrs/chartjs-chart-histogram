@@ -1,0 +1,25 @@
+{
+  "id": "d3-245",
+  "tracker": "d3/d3-array",
+  "issue": 245,
+  "url": "https://github.com/d3/d3-array/issues/245",
+  "title": "First and last thresholds are set to data extent (not explicitly stated limits)",
+  "state": "closed",
+  "summary": "Given explicit thresholds [1, 2] and the single value 1.5, d3 dropped both thresholds (they lie outside the default domain, the data extent) and returned one bin with x0 = x1 = 1.5 instead of [1, 2].",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "issue body",
+  "values": [1.5],
+  "datasets": null,
+  "originalOptions": {
+    "thresholds": [1, 2]
+  },
+  "options": {
+    "bins": [1, 2]
+  },
+  "reproduction": "",
+  "observed": "One bin with x0 1.5 and x1 1.5. The maintainer closed it as documented behaviour: thresholds outside the domain are ignored and the outer bin bounds always equal the domain.",
+  "expected": "Edges stay exactly [1, 2]: one bin [1, 2] containing 1.5, count 1.",
+  "notes": "The reporter treated [1, 2] as bin edges, which is what our explicit-edges option means; in d3 they are interior thresholds, and with a wider domain d3 would make 3 bins (below 1, [1, 2), 2 and up). Trap: our all-values-equal rule (one bin of width 1 centered on the value) also gives [1, 2] for the value 1.5, so this fixture cannot tell 'edges kept' from 'edges replaced by the single-value rule'. Add a variant: values [1.5] with bins: [1, 3] must give one bin [1, 3], count 1 (the single-value rule would give [1, 2])."
+}

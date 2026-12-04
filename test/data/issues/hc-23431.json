@@ -1,0 +1,26 @@
+{
+  "id": "hc-23431",
+  "tracker": "highcharts/highcharts",
+  "issue": 23431,
+  "url": "https://github.com/highcharts/highcharts/issues/23431",
+  "title": "Histogram bins are [a, b] instead of [a, b)",
+  "state": "closed",
+  "summary": "With binWidth 1 on integers 6 to 9, the last bar covered 8 to 9 and held both 8 and 9, because the last bin is closed on both sides.",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "partial",
+  "dataSource": "issue body",
+  "syntheticReason": "The codepen demo (codepen.io/em843/pen/xbwLqqq) is blocked by Cloudflare for automated reads; the issue body only says the dataset includes [6, 7, 8, 9], so those four values are used.",
+  "values": [6, 7, 8, 9],
+  "datasets": null,
+  "originalOptions": {
+    "binWidth": 1
+  },
+  "options": {
+    "binWidth": 1
+  },
+  "reproduction": "",
+  "observed": "The last bar is 8.00-9.00 with 2 entries; there is no 9.00-10.00 bar.",
+  "expected": "4 bins: [6,7), [7,8), [8,9), [9,10) — edges [6, 7, 8, 9, 10], counts [1, 1, 1, 1], sum 4. The maximum 9 is never on the last edge.",
+  "notes": "Highcharts closed it as an answered question (closing the last bin is intentional) and pointed to pre-aggregated data; the reporter's workaround was binWidth - 0.001."
+}

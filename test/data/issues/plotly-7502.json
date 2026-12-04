@@ -1,0 +1,23 @@
+{
+  "id": "plotly-7502",
+  "tracker": "plotly/plotly.js",
+  "issue": 7502,
+  "url": "https://github.com/plotly/plotly.js/issues/7502",
+  "title": "Hover event not triggered on consecutive empty bins (count=0) with `hovermode:'x'` for histogram",
+  "state": "closed",
+  "summary": "With hovermode 'x', moving across consecutive zero-count bins fired no new hover events, and the reported bin number stayed stuck on the first empty bin.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "interaction",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "The data is only in a codepen (https://codepen.io/Lexachoc/pen/MYaJGgo), which blocks automated reads. The values here give four consecutive empty bins between two non-empty ones.",
+  "values": [0, 0.5, 5, 5.5],
+  "datasets": null,
+  "originalOptions": {"hovermode": "x"},
+  "options": {"binStart": 0, "binWidth": 1},
+  "reproduction": "With interaction {mode: 'index', intersect: false}, move the pointer left to right across the plot at a fixed height above the bars, visiting the center of each bin.",
+  "observed": "No hover event fired over the consecutive empty bins; plotly_hover reported a stale binNumber (the first empty bin) as the cursor moved on.",
+  "expected": "Edges [0, 1, 2, 3, 4, 5, 6] (floor(5.5 / 1) + 1 = 6 bins), counts [2, 0, 0, 0, 0, 2]. At each bin center the active element index equals that bin (0, 1, 2, 3, 4, 5 in turn) and the tooltip shows that bin's range and count, e.g. '[2, 3)' with 0; the index never stays stuck on bin 1.",
+  "notes": "Plotly hovermode 'x' is a layout option; Chart.js equivalent is interaction mode 'index' with intersect false. Fixed by plotly.js PR #7503."
+}

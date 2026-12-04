@@ -1,0 +1,22 @@
+{
+  "id": "plotly-1229",
+  "tracker": "plotly/plotly.js",
+  "issue": 1229,
+  "url": "https://github.com/plotly/plotly.js/issues/1229",
+  "title": "Single-bar histograms don't respect manual bins specs when data lies in final bin",
+  "state": "closed",
+  "summary": "When every value fell in the last manually specified bin, Plotly ignored xbins and drew one narrow auto-sized bar instead of the [20000, 40000) bin.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "comment by andrewkfiedler (one point at 22000 with xbins start=0, end=40000, size=20000 'as before'; codepen http://codepen.io/andrewkfiedler/pen/MbzeOW could not be read)",
+  "values": [22000],
+  "datasets": null,
+  "originalOptions": {"xbins": {"start": 0, "end": 40000, "size": 20000}},
+  "options": {"bins": [0, 20000, 40000]},
+  "reproduction": "",
+  "observed": "Plotly ignored the manual bins and drew a single narrow bar spanning about 29.9996k to 30.0004k. The same data in an earlier bin (e.g. a single point at 5000) was binned correctly.",
+  "expected": "Edges exactly [0, 20000, 40000]; two bins [0, 20000) and [20000, 40000] with counts [0, 1]; the bar for the second bin spans 20000 to 40000 on the x axis.",
+  "notes": "Plotly's xbins {start, end, size} defines a fixed edge grid, so the faithful translation is explicit edges. A binStart/binWidth/domain translation ({binStart: 0, binWidth: 20000, domain: [0, 40000]}) is only faithful if the binWidth bin-count rule uses the data maximum: with max 22000 it gives floor(22000 / 20000) + 1 = 2 bins [0, 20000), [20000, 40000), counts [0, 1]; if the domain maximum 40000 is used instead it gives 3 bins (a spurious [40000, 60000)). Other cases from the thread: values [10000, 30000] with the same xbins should give counts [1, 1] (Plotly drew bins 2500-17500 and 22500-37500, but that was caused by bargap/bargroupgap per etpinard). The reporter's final repro (http://codepen.io/andrewkfiedler/pen/BQGzVv) used xbins start=0, end=80000, size=20000 with data only in the last bin [60000, 80000); its values are not in the issue. Fixed in plotly.js 1.31.0."
+}

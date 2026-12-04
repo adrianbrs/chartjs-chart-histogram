@@ -1,0 +1,23 @@
+{
+  "id": "hc-14209",
+  "tracker": "highcharts/highcharts",
+  "issue": 14209,
+  "url": "https://github.com/highcharts/highcharts/issues/14209",
+  "title": "Histogram does not update when empty array passed as new data",
+  "state": "closed",
+  "summary": "Updating a histogram's base data to an empty array left the old columns on screen because binning was skipped for empty data.",
+  "planSummaryAccurate": true,
+  "kind": "lifecycle",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/uabwevzL/",
+  "values": [1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "Render with the values, then set the dataset's data to [] and call chart.update().",
+  "observed": "The chart does not change after the update; the previous bars stay.",
+  "expected": "Before the update: 4 bins, edges [1, 2.25, 3.5, 4.75, 6], counts [3, 3, 2, 3]. After the update: no bins, no bar elements drawn, no error.",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). The demo updates through chart.update() with the whole config (data: [])."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "hc-22553",
+  "tracker": "highcharts/highcharts",
+  "issue": 22553,
+  "url": "https://github.com/highcharts/highcharts/issues/22553",
+  "title": "Histogram final bin size (x2) is incorrect.",
+  "state": "open",
+  "summary": "For five values with 3 default bins, the last bin's x2 was wrong, so it was narrower than the others and misplaced on the axis.",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/Lkxya13g/2/",
+  "values": [-18, -6, 82, -18, -18],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "Hover the last bar and read its range; a selection over it should report the bin's true extremes.",
+  "observed": "The final bin is narrower than the others; its x2 is wrong, and a drawn selection over it reports wrong min/max. Counts are correct.",
+  "expected": "3 bins, edges [-18, 15.333333333333336, 48.66666666666667, 82], all three of width 33.333... (within float tolerance), last edge exactly 82; counts [4, 0, 1], sum 5. Tooltip of the last bar shows its full range up to 82.",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). This case is count-driven (default rule), not width-driven, although the plan files it under 'width-driven bins keep full width'. Issue still open."
+}

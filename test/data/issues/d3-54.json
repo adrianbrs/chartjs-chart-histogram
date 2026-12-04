@@ -1,0 +1,37 @@
+{
+  "id": "d3-54",
+  "tracker": "d3/d3-array",
+  "issue": 54,
+  "url": "https://github.com/d3/d3-array/issues/54",
+  "title": "Histogram merges last two values when last value coincides with the upper threshold",
+  "state": "closed",
+  "summary": "With 100 explicit thresholds equal to the values 0 to 99 and the default domain [0, 99], d3 dropped the thresholds 0 and 99, built 99 bins, and put 98 and 99 together in the last bin while every other bin held one value.",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "issue body (example code by Gerardo Furtado: data = d3.range(100), thresholds = the same array)",
+  "values": [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+    26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
+    50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73,
+    74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97,
+    98, 99
+  ],
+  "datasets": null,
+  "originalOptions": {
+    "thresholds": [
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+      26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
+      49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+      72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94,
+      95, 96, 97, 98, 99
+    ]
+  },
+  "options": {
+    "binWidth": 1
+  },
+  "reproduction": "",
+  "observed": "99 bins. bins[98] = [98, 99] holds two values; every other bin holds one. Count-based thresholds (thresholdFreedmanDiaconis, thresholdScott, thresholdSturges) on the same data did not show the merge.",
+  "expected": "With binWidth 1 (start = min 0): floor((99 - 0) / 1) + 1 = 100 bins [0,1), [1,2), ..., [99,100). Every bin has count 1; 99 is alone in the last bin [99,100); counts sum to 100. Second assertion, literal edge translation bins: [0, 1, ..., 99] (100 edges): 99 bins [0,1), ..., [97,98), [98,99] with the last bin closed on both sides; counts are 1 for bins 0 to 97 and 2 for the last bin (98 and 99). This merge is correct under our rule (last bin includes its upper edge) and must stay that way.",
+  "notes": "options holds the binWidth form because it gives the reporter's expected result (each value in its own bin). The explicit-edges form is the direct translation: d3 interior thresholds 1..98 plus the domain ends 0 and 99 are the same 100 edges, so it reproduces the 99-bin result by design. The maintainer's fix changed the upper threshold filter from >= x1 to > x1."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "plotly-614",
+  "tracker": "plotly/plotly.js",
+  "issue": 614,
+  "url": "https://github.com/plotly/plotly.js/issues/614",
+  "title": "Histograms nbinsx and nbinsy descriptions are wrong ",
+  "state": "closed",
+  "summary": "Setting nbinsx to 20 produced 15 bins, because Plotly treats nbinsx as a maximum for its 'nice' autobin algorithm, not an exact count.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "binning",
+  "data": "synthetic",
+  "dataSource": "jsfiddle https://jsfiddle.net/2k0q2yg8/ (code only: it loads column 'ws' from https://raw.githubusercontent.com/AntoineGautier/Data/master/tmp.txt, which no longer exists)",
+  "syntheticReason": "The data file the jsfiddle loads returns 404 (the repository file is gone). The values here are the integers 0 to 20, chosen so that 20 equal-width bins have the round width 1.",
+  "values": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+  "datasets": null,
+  "originalOptions": {"nbinsx": 20},
+  "options": {"bins": 20},
+  "reproduction": "",
+  "observed": "15 bins instead of 20; other nbinsx values also gave varying counts.",
+  "expected": "Exactly 20 bins: edges 0, 1, ..., 20 (width 1); counts are 1 for each of the first 19 bins and 2 for the last bin [19, 20] (19 and 20); counts sum to 21.",
+  "notes": "Plotly closed this as a documentation bug: nbinsx is a maximum, and exact bins need xbins. Our plugin treats a numeric count as exact, so the test asserts the bin count equals the request. The jsfiddle also set layout bargap 0.25 (our gap option is in pixels, so there is no faithful translation; not needed for the test). A second check worth adding: bins: 20 on non-round data (e.g. values 0 to 7) still yields 20 bins."
+}

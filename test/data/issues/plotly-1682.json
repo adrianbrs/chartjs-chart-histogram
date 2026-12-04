@@ -1,0 +1,23 @@
+{
+  "id": "plotly-1682",
+  "tracker": "plotly/plotly.js",
+  "issue": 1682,
+  "url": "https://github.com/plotly/plotly.js/issues/1682",
+  "title": "Bug: histogram silently ignores data, when bin size is too small",
+  "state": "closed",
+  "summary": "A hard-coded limit of 5000 bins made Plotly silently drop every value beyond the 5000th bin when the bin size was very small (0.001), so 10 expected bars became 5.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "binning",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "The data is only in two codepens (https://codepen.io/cnowzohour/pen/qmYmoM and https://codepen.io/cnowzohour/pen/vmjmjM), which block automated reads. The body says both should show 10 bars and the 0.001-size one showed 5; the maintainer traced it to the 5000-bin cap. The values here are 10 integers spanning 9001 bins of width 0.001, so a 5000-bin cap keeps exactly the first 5 (values 0 to 4), matching the report.",
+  "values": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "datasets": null,
+  "originalOptions": {"xbins": {"size": 0.001}},
+  "options": {"binStart": 0, "binWidth": 0.001},
+  "reproduction": "",
+  "observed": "With size 0.005 Plotly drew 10 bars; with size 0.001 it drew only 5 and silently dropped the rest.",
+  "expected": "Counts sum to 10; no value is ever dropped silently. With maxBins raised to at least 9001 (e.g. maxBins: 10000): floor((9 - 0) / 0.001) + 1 = 9001 bins, 10 non-empty bins (indices 0, 1000, 2000, ..., 9000) each with count 1. With the default maxBins (1000) the requested width needs more bins than allowed; whatever the plugin does then (widen the bins, or warn), every value must still be counted.",
+  "notes": "Verified in Node that k / 0.001 is exactly k * 1000 for k = 1..9, so each value lands at bin index k * 1000. Our default maxBins of 1000 is itself a cap like Plotly's 5000; this fixture exceeds it on purpose. The comparison case uses binWidth 0.005: floor(9 / 0.005) + 1 = 1801 bins, also above 1000. The reporter's real case was timestamps over a day in 10-second bins (8640 bins). Plotly start/end were not given in the issue."
+}

@@ -1,0 +1,26 @@
+{
+  "id": "hc-13069",
+  "tracker": "highcharts/highcharts",
+  "issue": 13069,
+  "url": "https://github.com/highcharts/highcharts/issues/13069",
+  "title": "Histogram wrong columns value calculations",
+  "state": "closed",
+  "summary": "From Highcharts 7.1.0 the default binning of an all-negative series miscounted, so the columns for values below -25 were missing.",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/BlackLabel/b1oqupwn/",
+  "values": [
+    -12, -21, -27, -10, -10, -50, -17, -36, -34, -55, -38, -39, -37, -43, -50, -29, -67, -59, -68,
+    -63, -53, -46, -70, -57, -56, -46, -52, -41, -63, -40, -76, -65, -79, -104, -75
+  ],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "",
+  "observed": "Column values wrong: values in the range below -25 are missed. Worked in 6.x/7.0.3; broken since 7.1.0 (bisected to commit cd96f38a04).",
+  "expected": "6 bins (ceil(sqrt(35))), edges [-104, -88.33333333333333, -72.66666666666667, -57, -41.333333333333336, -25.66666666666667, -10], counts [1, 3, 7, 10, 9, 5], sum 35. The value -57 equals an inner edge and belongs to [-57, -41.333...).",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). Pin these as golden output. The 6.x comparison fiddle (BlackLabel/59wxpatr) could not be read."
+}

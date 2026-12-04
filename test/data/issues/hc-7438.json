@@ -1,0 +1,26 @@
+{
+  "id": "hc-7438",
+  "tracker": "highcharts/highcharts",
+  "issue": 7438,
+  "url": "https://github.com/highcharts/highcharts/issues/7438",
+  "title": "Histogram breaks on some values",
+  "state": "closed",
+  "summary": "A specific 7-value list (containing a 0) produced a NaN bin frequency, so bars were drawn as thin lines.",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/7jntfmjL/",
+  "values": [
+    -0.0646459395754, 0.0213668330917, 0.0213964638897, 0.00534759358289, 0.0, 0.0117464825094,
+    0.0112554112554
+  ],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "",
+  "observed": "Bars render as very thin lines; series.processedYData was [1, 0, 0, NaN, 0]. Removing any single value fixes it.",
+  "expected": "3 bins, edges [-0.0646459395754, -0.035965138420366666, -0.0072843372653333335, 0.0213964638897] (last edge exactly the max), counts [1, 0, 6], sum 7, no NaN counts; every bar spans its full bin width.",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). Keep the literal 0.00000000000. Variants: /1/ (last value removed) works; /3/ (0 replaced by 0.05) works; /4/ (0 replaced by 0.02) still broke in Highcharts."
+}

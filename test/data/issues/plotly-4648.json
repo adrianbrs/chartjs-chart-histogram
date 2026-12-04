@@ -1,0 +1,34 @@
+{
+  "id": "plotly-4648",
+  "tracker": "plotly/plotly.js",
+  "issue": 4648,
+  "url": "https://github.com/plotly/plotly.js/issues/4648",
+  "title": "stacked histograms have different start/end values on hover ",
+  "state": "closed",
+  "summary": "In a stacked histogram the hover labels for the same bin showed different start/end values per trace, because each trace rounded its label from its own data.",
+  "planSummaryAccurate": false,
+  "planSummaryNote": "The traces shared the same bins; only the hover range labels differed between traces (per-trace label rounding in histogram/calc.js). The fix was to compute the labels across traces. Our rule (shared binGroup, one set of edges) still covers it if the tooltip test checks that every dataset shows the same range for a bin.",
+  "kind": "interaction",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "The data is only in a codepen (https://codepen.io/nicolaskruchten/pen/BaNxYzM), which blocks automated reads; a comment mentions a trace named Africa, so it was probably gapminder life expectancy by continent. The values here are two datasets in the same range, one integer-only and one with decimals, so per-dataset rounding of labels would differ.",
+  "values": null,
+  "datasets": [
+    {
+      "label": "A",
+      "values": [41, 45, 52, 58],
+      "options": {"binGroup": "g", "binStart": 40, "binWidth": 5}
+    },
+    {
+      "label": "B",
+      "values": [43, 47.5, 51, 59.9],
+      "options": {"binGroup": "g", "binStart": 40, "binWidth": 5}
+    }
+  ],
+  "originalOptions": null,
+  "options": null,
+  "reproduction": "Stack the datasets (scales x and y stacked: true) and hover each bin with tooltip mode 'index' (Plotly used hovermode 'x unified'; split hover showed the same problem).",
+  "observed": "The hover box listed different bin start/end values for each trace at the same x position.",
+  "expected": "Both datasets use edges [40, 45, 50, 55, 60] (floor((59.9 - 40) / 5) + 1 = 4 bins; combined min 41, max 59.9). Counts A [1, 1, 1, 1], B [1, 1, 1, 1]. For every bin, all tooltip items show the identical range, e.g. '[45, 50)' for the second bin; no label derived from the data inside the bin.",
+  "notes": "Plotly's barmode 'stack' maps to Chart.js stacked scales (chart option, not a dataset option). Binning options are synthetic. (59.9 - 40) evaluates to 19.9 in JS, so the bin count is 4 without float trouble."
+}

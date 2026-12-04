@@ -1,0 +1,25 @@
+{
+  "id": "d3-292",
+  "tracker": "d3/d3-array",
+  "issue": 292,
+  "url": "https://github.com/d3/d3-array/issues/292",
+  "title": "d3.nice(start, stop, 1) returns [-1e308, 1e308] when the interval contains zero, so d3.bin gives NaN bin bounds",
+  "state": "open",
+  "summary": "d3.nice with count 1 over an interval containing zero keeps widening until the step overflows and returns [-1e308, 1e308], so d3.bin with thresholds(1), or a threshold rule that returns 1, produces bins with NaN and +/-1e308 bounds.",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "issue body",
+  "values": [-1.4, 5.6],
+  "datasets": null,
+  "originalOptions": {
+    "thresholds": 1
+  },
+  "options": {
+    "bins": 1
+  },
+  "reproduction": "",
+  "observed": "[[-1.4, 5.6] with x0 -1e+308, x1 NaN], [x0 NaN, x1 1e+308]. d3.nice(-1, 5, 1) and d3.nice(-0.1, 0.2, 1) both return [-1e+308, 1e+308].",
+  "expected": "One bin with edges [-1.4, 5.6]; both edges finite; count 2 (5.6 is included because the last bin includes its upper edge).",
+  "notes": "bins: 1 is not a translation of d3's count: d3 treats 1 as a hint, and with a working nice (the reporter suggests [-10, 10]) d3 would place a threshold at 0 and make 2 bins. We use bins: 1 because the plan's rule is a single bin over a mixed-sign domain. Extra cases from the issue: values [-1, 5] with bins: 'scott' (d3's thresholdScott returned 1 here): edges must be finite and counts must sum to 2; if our Scott rule yields 1 bin, it is [-1, 5] with count 2. Values [-0.1, 0.2] with bins: 1: one bin [-0.1, 0.2], count 2."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "hc-15819",
+  "tracker": "highcharts/highcharts",
+  "issue": 15819,
+  "url": "https://github.com/highcharts/highcharts/issues/15819",
+  "title": "Chart update randomly resets its config on histogram charts",
+  "state": "closed",
+  "summary": "Repeated chart.update() calls on a chart with a histogram, bell curve and item series randomly dropped options or series; responsive rules with fewer yAxis entries removed an axis.",
+  "planSummaryAccurate": true,
+  "kind": "lifecycle",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/BlackLabel/5s7jtuqf/",
+  "values": [123, 69, 120, 90, 180, 50, 123],
+  "datasets": null,
+  "originalOptions": {
+    "binsNumber": "1"
+  },
+  "options": {
+    "bins": 1
+  },
+  "reproduction": "Call chart.update() several times with the same options (and after a resize that switches responsive options); check after each call.",
+  "observed": "After updates the chart randomly loses its configuration, sometimes not drawing its series.",
+  "expected": "After every update: one bin [50, 180], count 7; dataset options (bins, label, colors) and chart options (scales, plugins) unchanged; the histogram is still drawn.",
+  "notes": "Root cause was the reporter's responsive rules (2 yAxis entries vs 3 axes, applied with oneToOne); the histogram was incidental, and the maintainer's minimal demo (5s7jtuqf/2) has no histogram. binsNumber was the string '1', which Highcharts ignores (falls back to square-root: edges [50, 93.33333333333334, 136.66666666666669, 180], counts [3, 3, 1])."
+}

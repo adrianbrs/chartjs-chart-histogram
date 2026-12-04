@@ -1,0 +1,37 @@
+{
+  "id": "hc-8117",
+  "tracker": "highcharts/highcharts",
+  "issue": 8117,
+  "url": "https://github.com/highcharts/highcharts/issues/8117",
+  "title": "dataLabels.verticalAlign: bottom is not working in Histogram",
+  "state": "closed",
+  "summary": "dataLabels.verticalAlign: 'bottom' did not move histogram labels to the column bottom; the maintainers said it needs inside: true.",
+  "planSummaryAccurate": true,
+  "kind": "rendering",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/kidar2/rc13vh43/",
+  "values": [
+    3.5, 3, 3.2, 3.1, 3.6, 3.9, 3.4, 3.4, 2.9, 3.1, 3.7, 3.4, 3, 3, 4, 4.4, 3.9, 3.5, 3.8, 3.8, 3.4,
+    3.7, 3.6, 3.3, 3.4, 3, 3.4, 3.5, 3.4, 3.2, 3.1, 3.4, 4.1, 4.2, 3.1, 3.2, 3.5, 3.6, 3, 3.4, 3.5,
+    2.3, 3.2, 3.5, 3.8, 3, 3.8, 3.2, 3.7, 3.3, 3.2, 3.2, 3.1, 2.3, 2.8, 2.8, 3.3, 2.4, 2.9, 2.7, 2,
+    3, 2.2, 2.9, 2.9, 3.1, 3, 2.7, 2.2, 2.5, 3.2, 2.8, 2.5, 2.8, 2.9, 3, 2.8, 3, 2.9, 2.6, 2.4, 2.4,
+    2.7, 2.7, 3, 3.4, 3.1, 2.3, 3, 2.5, 2.6, 3, 2.6, 2.3, 2.7, 3, 2.9, 2.9, 2.5, 2.8, 3.3, 2.7, 3,
+    2.9, 3, 3, 2.5, 2.9, 2.5, 3.6, 3.2, 2.7, 3, 2.5, 2.8, 3.2, 3, 3.8, 2.6, 2.2, 3.2, 2.8, 2.8, 2.7,
+    3.3, 3.2, 2.8, 3, 2.8, 3, 2.8, 3.8, 2.8, 2.8, 2.6, 3, 3.4, 3.1, 3, 3.1, 3.1, 3.1, 2.7, 3.2, 3.3,
+    3, 2.5, 3, 3.4, 3
+  ],
+  "datasets": null,
+  "originalOptions": {
+    "dataLabels": {
+      "enabled": true,
+      "verticalAlign": "bottom"
+    }
+  },
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "Register chartjs-plugin-datalabels and set anchor: 'start' (and align: 'end') for the histogram dataset.",
+  "observed": "Labels are always drawn on top of the columns.",
+  "expected": "13 bins, counts [1, 7, 11, 14, 24, 37, 13, 18, 10, 9, 3, 2, 1]. With anchor 'start' each label sits at its bar's base (near the y-zero pixel); with anchor 'end' at its top; label text equals the bin count.",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). Not a Highcharts bug: verticalAlign positions text relative to its anchor. The datalabels settings are chart-plugin options, not binning options."
+}

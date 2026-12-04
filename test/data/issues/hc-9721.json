@@ -1,0 +1,89 @@
+{
+  "id": "hc-9721",
+  "tracker": "highcharts/highcharts",
+  "issue": 9721,
+  "url": "https://github.com/highcharts/highcharts/issues/9721",
+  "title": "Cannot create histogram with pre-aggregated chart using column chart",
+  "state": "closed",
+  "summary": "A column chart built from pre-aggregated bins could not look like a histogram: category labels sat under the bars instead of at the bin edges.",
+  "planSummaryAccurate": true,
+  "kind": "api",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/taichi_jp/t4nqv5eg/4/",
+  "values": null,
+  "datasets": [
+    {
+      "label": "custom Histogram",
+      "values": null,
+      "options": {
+        "parsing": false
+      },
+      "data": [
+        {
+          "x0": 0,
+          "x1": 10,
+          "y": 123
+        },
+        {
+          "x0": 10,
+          "x1": 20,
+          "y": 420
+        },
+        {
+          "x0": 20,
+          "x1": 30,
+          "y": 650
+        },
+        {
+          "x0": 30,
+          "x1": 40,
+          "y": 712
+        },
+        {
+          "x0": 40,
+          "x1": 50,
+          "y": 1020
+        },
+        {
+          "x0": 50,
+          "x1": 60,
+          "y": 1300
+        },
+        {
+          "x0": 60,
+          "x1": 70,
+          "y": 900
+        },
+        {
+          "x0": 70,
+          "x1": 80,
+          "y": 681
+        },
+        {
+          "x0": 80,
+          "x1": 90,
+          "y": 351
+        },
+        {
+          "x0": 90,
+          "x1": 100,
+          "y": 220
+        }
+      ]
+    }
+  ],
+  "originalOptions": {
+    "type": "column",
+    "pointPadding": 0,
+    "borderWidth": 0,
+    "groupPadding": 0,
+    "shadow": false
+  },
+  "options": {
+    "parsing": false
+  },
+  "reproduction": "",
+  "observed": "Labels appear below each bar (category axis) rather than between bars, and edge intervals cannot be shown.",
+  "expected": "10 adjacent bars on a linear x scale [0, 100]; bar i spans x0..x1; ticks at 0, 10, ..., 100 fall on bar boundaries; heights [123, 420, 650, 712, 1020, 1300, 900, 681, 351, 220], total 6377.",
+  "notes": "The source pairs are [binStart, count] (bigQueryData); x1 = x0 + 10 is inferred, including the last bin's upper edge 100. The reporter wants this because raw data is too large to send to the browser."
+}

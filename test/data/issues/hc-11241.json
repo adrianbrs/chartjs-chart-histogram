@@ -1,0 +1,26 @@
+{
+  "id": "hc-11241",
+  "tracker": "highcharts/highcharts",
+  "issue": 11241,
+  "url": "https://github.com/highcharts/highcharts/issues/11241",
+  "title": "Add 'rightClosed' parameter into histogram.",
+  "state": "closed",
+  "summary": "Feature request for an option controlling whether the last bin is closed on the right (Highcharts always closes it, so the max never gets a bin of its own).",
+  "planSummaryAccurate": false,
+  "planSummaryNote": "The request is about the last bin only (an option to leave it open so the maximum gets an extra bin), not right-closed bins in general. It was not explicitly declined: the stale bot closed it as not planned in 2025-08.",
+  "kind": "api",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "Feature request with no data or demo. Built the smallest input where left- and right-closed bins give different counts: five integers 0..4 split into 2 bins, with 2 on the inner edge.",
+  "values": [0, 1, 2, 3, 4],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": 2,
+    "closed": "right"
+  },
+  "reproduction": "",
+  "observed": "No such option; the last cell is always closed to avoid an extra bin with one point.",
+  "expected": "closed: 'right': edges [0, 2, 4], bins [0,2] and (2,4], counts [3, 2]. Default closed: 'left' with the same data: [0,2) and [2,4], counts [2, 3]. Sum 5 in both.",
+  "notes": "originalOptions is null because 'rightClosed' was only proposed, never implemented. The literal ask (an extra bin for the max) maps to our binWidth path: values 0..4 with {binWidth: 2} give [0,2), [2,4), [4,6), counts [2, 2, 1]."
+}

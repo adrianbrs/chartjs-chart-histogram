@@ -1,0 +1,34 @@
+{
+  "id": "hc-12759",
+  "tracker": "highcharts/highcharts",
+  "issue": 12759,
+  "url": "https://github.com/highcharts/highcharts/issues/12759",
+  "title": "Histogram binWidth does not apply",
+  "state": "closed",
+  "summary": "binWidth (and binsNumber) seemed to have no effect because the data was placed on the histogram series itself instead of a base series.",
+  "planSummaryAccurate": true,
+  "kind": "api",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/rj8mxgsw/",
+  "values": [
+    3.5, 3, 3.2, 3.1, 3.6, 3.9, 3.4, 3.4, 2.9, 3.1, 3.7, 3.4, 3, 3, 4, 4.4, 3.9, 3.5, 3.8, 3.8, 3.4,
+    3.7, 3.6, 3.3, 3.4, 3, 3.4, 3.5, 3.4, 3.2, 3.1, 3.4, 4.1, 4.2, 3.1, 3.2, 3.5, 3.6, 3, 3.4, 3.5,
+    2.3, 3.2, 3.5, 3.8, 3, 3.8, 3.2, 3.7, 3.3, 3.2, 3.2, 3.1, 2.3, 2.8, 2.8, 3.3, 2.4, 2.9, 2.7, 2,
+    3, 2.2, 2.9, 2.9, 3.1, 3, 2.7, 2.2, 2.5, 3.2, 2.8, 2.5, 2.8, 2.9, 3, 2.8, 3, 2.9, 2.6, 2.4, 2.4,
+    2.7, 2.7, 3, 3.4, 3.1, 2.3, 3, 2.5, 2.6, 3, 2.6, 2.3, 2.7, 3, 2.9, 2.9, 2.5, 2.8, 3.3, 2.7, 3,
+    2.9, 3, 3, 2.5, 2.9, 2.5, 3.6, 3.2, 2.7, 3, 2.5, 2.8, 3.2, 3, 3.8, 2.6, 2.2, 3.2, 2.8, 2.8, 2.7,
+    3.3, 3.2, 2.8, 3, 2.8, 3, 2.8, 3.8, 2.8, 2.8, 2.6, 3, 3.4, 3.1, 3, 3.1, 3.1, 3.1, 2.7, 3.2, 3.3,
+    3, 2.5, 3, 3.4, 3
+  ],
+  "datasets": null,
+  "originalOptions": {
+    "binWidth": 20
+  },
+  "options": {
+    "binWidth": 20
+  },
+  "reproduction": "",
+  "observed": "The chart looks the same with or without binWidth: 20 (and with binsNumber: 2).",
+  "expected": "binWidth applies: one bin [2, 22), count 150. With {bins: 2, binWidth: 20} binWidth still wins (one bin). With {bins: 2} alone: edges [2, 3.2, 4.4], counts [94, 56].",
+  "notes": "Root cause was misconfiguration (Highcharts needs baseSeries); there is no precedence bug in the report, but the case suits a precedence test. Maintainer's suggested binWidth 0.5 gives edges [2, 2.5, 3, 3.5, 4, 4.5], counts [11, 46, 68, 21, 4]. The binsNumber 2 variant is fiddle rj8mxgsw/75. 3.2 is a data value on the inner edge."
+}

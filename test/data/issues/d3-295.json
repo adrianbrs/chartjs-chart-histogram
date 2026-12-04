@@ -1,0 +1,27 @@
+{
+  "id": "d3-295",
+  "tracker": "d3/d3-array",
+  "issue": 295,
+  "url": "https://github.com/d3/d3-array/issues/295",
+  "title": "regression: in d3.bin, values next to a threshold go into the wrong bin",
+  "state": "open",
+  "summary": "Since d3-array 3.1.3, when the domain is aligned with the thresholds, d3 computes a value's bin index arithmetically (Math.floor((x0 - x) * step) for a fractional step), and 0.3 * 3 = 0.8999999999999999 times 10 rounds to 9, so the value lands in [0.9, 1] instead of [0.8, 0.9].",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "issue body (written as the expression 0.3 * 3; the issue states its value, 0.8999999999999999)",
+  "values": [0.8999999999999999],
+  "datasets": null,
+  "originalOptions": {
+    "domain": [0, 1],
+    "thresholds": 10
+  },
+  "options": {
+    "domain": [0, 1],
+    "bins": 10
+  },
+  "reproduction": "",
+  "observed": "The value goes into the bin [0.9, 1]. With the same thresholds passed explicitly (d3.ticks(0, 1, 10).slice(1, -1)) it goes into [0.8, 0.9].",
+  "expected": "10 bins of width 0.1, edges 0, 0.1, ..., 0.9, 1. The value is in bin 8 [0.8, 0.9): counts [0, 0, 0, 0, 0, 0, 0, 0, 1, 0]. The bin chosen must satisfy edges[8] <= value < edges[9] using the stored edges.",
+  "notes": "d3's count 10 on domain [0, 1] means exactly 10 bins (thresholds 0.1 to 0.9), so bins: 10 is a same-count translation. Assumes our domain option sets the first and last edge for a count. Arithmetic traps: 0.8999999999999999 / 0.1 = 8.999999999999998 (correct by luck) but 0.8999999999999999 * 10 = 9 (wrong), so the result depends on whether an implementation divides or multiplies; the test catches both. Second case from the issue: values [1.9999999999999998], d3 domain [-10, 10], thresholds(10) -> options {domain: [-10, 10], bins: 10}, width 2, edges -10, -8, ..., 10; expected bin 5 [0, 2) count 1. Here (1.9999999999999998 - -10) / 2 evaluates to exactly 6 in doubles, so naive indexing puts it in [2, 4)."
+}

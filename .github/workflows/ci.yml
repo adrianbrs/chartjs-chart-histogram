@@ -19,6 +19,7 @@ jobs:
   lint:
     name: Lint, types, build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,6 +42,7 @@ jobs:
   unit:
     name: Unit (Node ${{ matrix.node }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -64,6 +66,7 @@ jobs:
   browser:
     name: Browsers and coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       checks: write # for coverallsapp/github-action to create a check
@@ -78,7 +81,9 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
+      # Normally under a minute; a stuck package download once held it for 15.
       - name: Install Playwright browsers
+        timeout-minutes: 10
         run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Test
         run: pnpm test:coverage

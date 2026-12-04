@@ -1,0 +1,23 @@
+{
+  "id": "plotly-5848",
+  "tracker": "plotly/plotly.js",
+  "issue": 5848,
+  "url": "https://github.com/plotly/plotly.js/issues/5848",
+  "title": "wrong range in hover info for basic histogram",
+  "state": "open",
+  "summary": "The hover label for a bin of width 50 showed a shrunken, data-derived range such as '50 - 90' instead of the bin's real edges.",
+  "planSummaryAccurate": false,
+  "planSummaryNote": "The label is not off by one bin. It names the right bin but shows a rounded range derived from the data inside it ('50 - 90' instead of 50 to 100); Plotly also shifts integer-data bins by -0.5, so the true edges were 49.5 and 99.5.",
+  "kind": "interaction",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "The data is only in a codepen (https://codepen.io/bklingenberg/pen/zYwdaOq), which blocks automated reads. The comments say the data was integers binned in width-50 bins starting at 0, with values as close as 0.5 to a (shifted) left edge and 9.5 to a right edge, and some values of 140. The values given here are integers built to match: each bin has a value on its left edge and one ending in 90 or 40.",
+  "values": [0, 10, 20, 50, 60, 90, 100, 140, 140, 150, 190],
+  "datasets": null,
+  "originalOptions": {"xbins": {"start": 0, "size": 50}},
+  "options": {"binStart": 0, "binWidth": 50},
+  "reproduction": "Hover each bar in turn and read the tooltip title.",
+  "observed": "Hover labels '0-40', '50-90', '100-140', '150-190' (or '50-99' etc. depending on the data); the original auto-binned chart had real edges 49.5, 99.5, ...",
+  "expected": "Four bins: edges [0, 50, 100, 150, 200], counts [3, 3, 3, 2] (sum 11). The tooltip for each bin shows exactly that bin's edges: '[0, 50)', '[50, 100)', '[100, 150)', and the last bin [150, 200] (last bin includes its upper edge). No label uses data-derived bounds such as 90 or 140.",
+  "notes": "originalOptions is the forced-bins variant from nicolaskruchten's comment (xbins start 0, size 50), which still produced the misleading '50-90' label; the original codepen used automatic bins. Bin count check: floor((190 - 0) / 50) + 1 = 4. Test every bin, not just one. Decide whether the last bin's label shows ']' for its closed upper edge."
+}

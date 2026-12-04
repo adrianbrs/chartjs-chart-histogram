@@ -1,0 +1,26 @@
+{
+  "id": "plotly-2722",
+  "tracker": "plotly/plotly.js",
+  "issue": 2722,
+  "url": "https://github.com/plotly/plotly.js/issues/2722",
+  "title": "Error hiding and redisplaying multiple histograms",
+  "state": "closed",
+  "summary": "With several histogram traces, hiding the first one and then recalculating (re-showing another trace, autoranging) threw a TypeError and left the plot stale.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "interaction",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "The data is only in a codepen (https://codepen.io/anon/pen/oyZMOG), which blocks automated reads; the issue says only that there were two traces, A and B. The values here are two small datasets with different ranges.",
+  "values": null,
+  "datasets": [
+    {"label": "A", "values": [1, 2, 2, 3, 3, 3], "options": {"bins": 3}},
+    {"label": "B", "values": [2, 3, 3, 4, 4, 4], "options": {"bins": 3}}
+  ],
+  "originalOptions": null,
+  "options": null,
+  "reproduction": "Click legend item A (hide), click legend item B (hide), click legend item B again (show). Then hover over the chart.",
+  "observed": "TypeError 'Cannot read property length of undefined' in histogram calc; trace B was not redrawn; hovering then threw errors continuously.",
+  "expected": "No error at any step, including hover. After the sequence, A is hidden (no bars) and B is visible with edges [2, 2.6667, 3.3333, 4] (width 2/3) and counts [1, 2, 3]. Showing A again restores edges [1, 1.6667, 2.3333, 3] and counts [1, 2, 3].",
+  "notes": "alexcjohnson: any recalc after hiding the first of several histogram traces triggered it (also hide A then double-click to autorange), even on a single chart. A variant test: hide A, then call chart.update() or resize, then show A. Dataset options bins: 3 are a synthetic choice to make counts concrete. Edges shown rounded to 4 decimals; compare with a tolerance."
+}

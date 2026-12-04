@@ -1,0 +1,26 @@
+{
+  "id": "plotly-1864",
+  "tracker": "plotly/plotly.js",
+  "issue": 1864,
+  "url": "https://github.com/plotly/plotly.js/issues/1864",
+  "title": "Stacked Histogram not rendering correctly when sample sizes are different ",
+  "state": "closed",
+  "summary": "Stacked histogram traces with different sample sizes each got their own automatic bins, so bars did not stack and the drawn bar widths did not match the bin widths used.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "binning",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "The data is only in codepens (https://codepen.io/plotly/pen/owPQqg and https://codepen.io/plotly/pen/BzqwbE), which block automated reads, and it was random (the plotly.py stacked-histogram doc example). The values here are two datasets of different sizes and ranges.",
+  "values": null,
+  "datasets": [
+    {"label": "A", "values": [0, 1, 1, 2, 2, 3], "options": {"binGroup": "stack", "bins": 4}},
+    {"label": "B", "values": [1.5, 2.5, 4], "options": {"binGroup": "stack", "bins": 4}}
+  ],
+  "originalOptions": null,
+  "options": null,
+  "reproduction": "Stack the datasets (Plotly layout barmode 'stack'; Chart.js scales x and y stacked: true).",
+  "observed": "The traces did not stack correctly; sometimes one trace was offset, and its bin width differed from the displayed bar width.",
+  "expected": "Both datasets share edges [0, 1, 2, 3, 4] (combined min 0, max 4, 4 bins of width 1). Counts A [1, 2, 2, 1] (sum 6), B [0, 1, 1, 1] (sum 3). Each B bar sits exactly on top of the A bar for the same bin, with identical x0/x1.",
+  "notes": "Without binGroup the datasets would bin independently (A edges [0, 0.75, 1.5, 2.25, 3], B edges [1.5, 2.125, 2.75, 3.375, 4]), which is the Plotly bug. Our rule says stacking requires a shared binGroup; also test what the plugin does when stacked datasets lack one (warn or refuse), per the plugin's spec. Fixed by plotly.js #1944; same root cause as plotly #50."
+}

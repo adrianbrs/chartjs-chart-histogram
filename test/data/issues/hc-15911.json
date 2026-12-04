@@ -1,0 +1,30 @@
+{
+  "id": "hc-15911",
+  "tracker": "highcharts/highcharts",
+  "issue": 15911,
+  "url": "https://github.com/highcharts/highcharts/issues/15911",
+  "title": "Ticks missing in Histogram",
+  "state": "closed",
+  "summary": "The x-axis ticks stopped before the last bin, so the axis ended at 27k although the last bin runs to 30777.",
+  "planSummaryAccurate": true,
+  "kind": "rendering",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/rhbqzLxd/ (comment by AlissonRS)",
+  "values": [
+    610, 196, 1579, 1157, 509, 21592, 521, 495, 1389, 22102, 4886, 3017, 368, 1060, 2474, 1951,
+    8238, 219, 23, 1611, 18348, 629, 2333, 208, 4559, 3625, 725, 1086, 33, 2632, 636, 43, 144, 2625,
+    24768, 3505, 2058, 253, 4973, 1868, 1401, 1041, 17, 162, 30777, 1205, 9940, 356, 108, 26194,
+    6908, 3232, 1848, 472, 1539, 558, 3051, 314, 1542, 4939, 847, 1236, 701, 7776, 4141, 2024, 8557,
+    2, 1688, 202, 6895, 23065, 1907, 636, 5356, 846, 2826, 301, 1, 24475, 13366, 25359, 2020, 931,
+    1034, 1095, 184, 29777
+  ],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "",
+  "observed": "Ticks end at about 27k; nothing labels the last bin 27699-30777.",
+  "expected": "10 bins, edges [1, 3078.6, 6156.2, 9233.8, 12311.4, 15389, 18466.6, 21544.2, 24621.8, 27699.4, 30777] (inner within tolerance), counts [62, 9, 5, 1, 1, 1, 0, 4, 3, 2], sum 88. The x scale's min is 1 and max is 30777 (first and last edge), and ticks are generated up to the last edge.",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). The base series holds {x, y} points; Highcharts bins the y values, which are recorded here. Variant rhbqzLxd/1 uses binsNumber 5: edges [1, 6156.2, 12311.4, 18466.6, 24621.8, 30777], counts [71, 6, 2, 4, 5]. Maintainer's minimal demo (BlackLabel/5pnvhxgu/1): values [0, 3] give edges [0, 1.5, 3] and the axis must reach 3. Closed as duplicate of #12933."
+}

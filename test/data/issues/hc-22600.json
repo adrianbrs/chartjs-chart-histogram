@@ -1,0 +1,23 @@
+{
+  "id": "hc-22600",
+  "tracker": "highcharts/highcharts",
+  "issue": 22600,
+  "url": "https://github.com/highcharts/highcharts/issues/22600",
+  "title": "Histogram with null only works with negative and positive numbers",
+  "state": "closed",
+  "summary": "A null in the base data broke the histogram when the other values were all negative (or all positive).",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "issue body",
+  "values": [-1, -2, -3, null],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "",
+  "observed": "The histogram fails to render. Highcharts closed it: nulls are not supported, filter them first.",
+  "expected": "null dropped first (n = 3): 2 bins, edges [-3, -2, -1], counts [1, 2], sum 3.",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). All-positive variant from the report: [1, 2, 3, null] gives edges [1, 2, 3], counts [1, 2]."
+}

@@ -1,0 +1,26 @@
+{
+  "id": "plotly-50",
+  "tracker": "plotly/plotly.js",
+  "issue": 50,
+  "url": "https://github.com/plotly/plotly.js/issues/50",
+  "title": "Dissimilar histogram bins when they should default to all the same",
+  "state": "closed",
+  "summary": "Stacked or grouped histogram traces each got their own automatic bins, which showed up as odd hover text over 'empty' bins in compare-hover mode.",
+  "planSummaryAccurate": false,
+  "planSummaryNote": "The report started as 'hover shows text on empty bins' but the reporter corrected it: the hover oddity came from each trace having different bins. The actual bug (per the retitled issue) is that traces in a stack or group should share automatic bins.",
+  "kind": "binning",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "The data is only in a JSBin (https://jsbin.com/pamafun/2/edit?js,output), which returned 403 to automated reads. The values here are two datasets with a shared bin group, where dataset B is empty in the first two bins so hover over empty bins is exercised.",
+  "values": null,
+  "datasets": [
+    {"label": "A", "values": [1, 1, 2, 4], "options": {"binGroup": "g", "bins": 3}},
+    {"label": "B", "values": [3, 4, 4], "options": {"binGroup": "g", "bins": 3}}
+  ],
+  "originalOptions": {"hovermode": "x"},
+  "options": null,
+  "reproduction": "Stack the datasets and hover each bin with tooltip mode 'index' (Plotly's 'Compare data on hover', hovermode 'x').",
+  "observed": "Hover text appeared over bins where a trace had no bar, and labels did not line up across traces, because each trace had its own bins.",
+  "expected": "Both datasets share edges [1, 2, 3, 4] (combined min 1, max 4, 3 bins of width 1). Counts A [2, 1, 1], B [0, 0, 3]. Hovering the first bin shows the range '[1, 2)' for every tooltip item, with A = 2 and B = 0 (or B omitted, per the plugin's spec); hovering never shows a range from a different bin, and no error is thrown.",
+  "notes": "originalOptions is the layout hovermode used by 'Compare data on hover'; the bin settings in the JSBin are unknown. Chart.js equivalent: interaction {mode: 'index', intersect: false}. Same root cause as plotly #1864 and #4648."
+}

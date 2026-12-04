@@ -1,0 +1,23 @@
+{
+  "id": "hc-12077",
+  "tracker": "highcharts/highcharts",
+  "issue": 12077,
+  "url": "https://github.com/highcharts/highcharts/issues/12077",
+  "title": "Highcharts histogram crashes page on long decimals",
+  "state": "closed",
+  "summary": "When every value is the same long decimal (15+ digits after the point), the histogram computed a zero/negative bin width and hung the page.",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/me0d795h/19/",
+  "values": [6.643856189774725],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "Also run with the reporter's generator Array.from({length: 10000}, () => 6.643856189774725); binning must finish promptly.",
+  "observed": "Page crashes/hangs (Chrome at 15+ decimals; Firefox and Safari already at 14, e.g. 6.64385618977472). 6.6438561897747 (13 decimals) works.",
+  "expected": "All values equal: exactly one bin, edges [6.143856189774725, 7.143856189774725] (width 1 centered on the value), count 1 (10000 for the 10000-copy variant). Returns without hanging; bin count never exceeds maxBins (1000).",
+  "notes": "The fiddle's crashing lines are comments; the reporter lists length 1, 500, 1000 and 10000 as all crashing, so a single value suffices. Highcharts' fix (source comment '#12077 negative pointRange') guards binWidth when min == max."
+}

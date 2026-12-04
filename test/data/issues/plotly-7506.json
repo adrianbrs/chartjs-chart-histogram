@@ -1,0 +1,26 @@
+{
+  "id": "plotly-7506",
+  "tracker": "plotly/plotly.js",
+  "issue": 7506,
+  "url": "https://github.com/plotly/plotly.js/issues/7506",
+  "title": "bin size becomes 1 (very thin) when data changes with `barmode: 'overlay'` for histogram",
+  "state": "closed",
+  "summary": "In overlay mode, changing a histogram's data (numeric to category and back, or numeric to other numeric and back) left a stale bin size of 1, so bins became very thin.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "lifecycle",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "The data is only in a codepen (https://codepen.io/Lexachoc/pen/KwdWZGv), which blocks automated reads. The values here are two overlaid numeric datasets plus a category (string) replacement and a different numeric replacement.",
+  "values": null,
+  "datasets": [
+    {"label": "A", "values": [0, 1, 1, 2, 4], "options": null},
+    {"label": "B", "values": [0, 2, 2, 8], "options": null}
+  ],
+  "originalOptions": {"barmode": "overlay"},
+  "options": null,
+  "reproduction": "Case 1: render; set A's data to ['x', 'y', 'y'] and call chart.update(); then set it back to [0, 1, 1, 2, 4] and update. Case 2: render; set A's data to [100, 150, 150, 300] and update; then set it back to [0, 1, 1, 2, 4] and update.",
+  "observed": "After the round trip the bin size was 1 and the bars were very thin; only with barmode 'overlay'.",
+  "expected": "With string data A has no bins and draws no bars, with no error. After each round trip, A's and B's edges and counts deep-equal those of the first render. With bins: 4 set on both, that is A edges [0, 1, 2, 3, 4], counts [1, 2, 1, 1]; B edges [0, 2, 4, 6, 8], counts [1, 2, 0, 1]. In case 2 the intermediate render bins only [100, 150, 150, 300].",
+  "notes": "Overlay maps to Chart.js bars that overlap rather than group: dataset/chart option grouped: false (not a histogram option). The reporter's follow-up says the same must hold with a user-set xbins.size (e.g. 10): with binWidth set, the width must stay as configured after the round trip. Related plotly #2389 (Plotly.react). Fixed by plotly.js PR #7507."
+}

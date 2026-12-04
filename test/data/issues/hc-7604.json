@@ -1,0 +1,23 @@
+{
+  "id": "hc-7604",
+  "tracker": "highcharts/highcharts",
+  "issue": 7604,
+  "url": "https://github.com/highcharts/highcharts/issues/7604",
+  "title": "Histogram bellcurve misaligned with standard deviation X-Axis with changes to chart element's width",
+  "state": "closed",
+  "summary": "A bell-curve overlay drawn against a second x axis drifted away from that axis' ticks as the container was resized.",
+  "planSummaryAccurate": true,
+  "kind": "rendering",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/e0yz8q4o/",
+  "values": [2769, 2808, 2792, 2782, 2778, 2786, 2772, 2765, 2775],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "Draw the histogram plus an overlay dataset (e.g. a line) on the same x scale; resize the container to several widths (e.g. 300, 600, 900 px), re-check after each.",
+  "observed": "The bell curve's peak is aligned with the axis at some widths and far off at others.",
+  "expected": "3 bins, edges [2765, 2779.3333333333335, 2793.6666666666665, 2808], counts [5, 3, 1]. After every resize each bar's left/right pixel equals xScale.getPixelForValue(x0/x1) within 0.5 px, and overlay points sit at xScale.getPixelForValue of their x.",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). The demo has no histogram: it is a bellcurve series on [x, y] points (x are z-scores -0.89 etc.), binned on y, which are recorded here. The cause was alignTicks between two x axes (regression in 6.0.4, commit 4b0f2e30d), not stale geometry."
+}

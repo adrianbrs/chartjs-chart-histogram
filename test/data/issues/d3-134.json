@@ -1,0 +1,29 @@
+{
+  "id": "d3-134",
+  "tracker": "d3/d3-array",
+  "issue": 134,
+  "url": "https://github.com/d3/d3-array/issues/134",
+  "title": "d3.bin with date/time values",
+  "state": "closed",
+  "summary": "Feature request: d3.bin had no mode for dates, so users had to compute time thresholds with d3.scaleTime().ticks() and convert each bin's x0 and x1 back to Date objects.",
+  "planSummaryAccurate": true,
+  "kind": "api",
+  "data": "partial",
+  "dataSource": "observablehq https://observablehq.com/d/8ab770342a94e839 (notebook source and its temperatures.csv attachment)",
+  "syntheticReason": "The notebook bins the dates new Date(Year, month, 1) for every month of 1880 to 2016 (1644 dates, from the GISTEMP table), built in the viewer's local time zone, so exact epoch values depend on the time zone. The sample uses the 12 month starts of 2016 as UTC epoch milliseconds (Date.UTC(2016, m, 1)).",
+  "values": [
+    1451606400000, 1454284800000, 1456790400000, 1459468800000, 1462060800000, 1464739200000,
+    1467331200000, 1470009600000, 1472688000000, 1475280000000, 1477958400000, 1480550400000
+  ],
+  "datasets": null,
+  "originalOptions": {
+    "thresholds": "d3.scaleTime().domain(d3.extent(data, d => d.date)).ticks(20)"
+  },
+  "options": {
+    "bins": [1451606400000, 1459468800000, 1467331200000, 1475280000000, 1483228800000]
+  },
+  "reproduction": "",
+  "observed": "Bins came back with numeric x0 and x1; the caller had to build the thresholds from a time scale and convert the bounds to Date objects by hand.",
+  "expected": "Today (numeric timestamps): 4 bins with edges exactly the given quarter starts (2016-01-01, 04-01, 07-01, 10-01, 2017-01-01 UTC), counts [3, 3, 3, 3]; December 1 is in the last bin, which includes its upper edge. Planned later release: Date objects accepted as values and as edges, calendar-aligned edges from a time scale, and bin bounds and tooltips reported as dates.",
+  "notes": "Time-scale support is planned for a later release; mark the Date-object part of the test as todo. The quarter bins are unequal in milliseconds (91, 91, 92, 92 days), so explicit edges are needed; binWidth cannot express calendar months. A chart showing these needs an x scale of type 'time' with a date adapter (chart option, not a dataset option). Fil's comment proposes a d3.thresholdsTime(n) helper built on scaleTime().ticks(n)."
+}

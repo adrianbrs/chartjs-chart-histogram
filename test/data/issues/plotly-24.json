@@ -1,0 +1,22 @@
+{
+  "id": "plotly-24",
+  "tracker": "plotly/plotly.js",
+  "issue": 24,
+  "url": "https://github.com/plotly/plotly.js/issues/24",
+  "title": "Histogram does not scale to the range of new data on restyle",
+  "state": "closed",
+  "summary": "After replacing a histogram's data with wider-ranging values, Plotly kept the bins computed for the old data (range 1 to 5) instead of re-binning.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "lifecycle",
+  "data": "original",
+  "dataSource": "issue body",
+  "values": [1, 2, 2, 3, 3, 3, 4, 4, 5],
+  "datasets": null,
+  "originalOptions": null,
+  "options": null,
+  "reproduction": "Render with the values, then set the dataset's data to [10, 20, 20, 30, 30, 30, 40, 40, 50] and call chart.update().",
+  "observed": "The histogram kept the old bin range (1 to 5) and did not scale to the new data.",
+  "expected": "After the update the bins are computed from the new data only: first edge 10, last edge 50, counts sum to 9, no edge from the old range. Concretely with bins: 4: before the update edges [1, 2, 3, 4, 5] and counts [1, 2, 3, 3]; after it edges [10, 20, 30, 40, 50] and counts [1, 2, 3, 3]. The result after the update must equal a fresh chart created with the new data.",
+  "notes": "Original calls: Plotly.plot with data1, then Plotly.restyle(hist, {x: [data2]}). Cause per the maintainers: computed xbins were written back into the trace and reused. The thread also mentions extendTraces (appending data), so a second test can push values 10 to 50 onto the existing data and expect re-binning over the combined range 1 to 50."
+}

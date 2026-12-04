@@ -1,0 +1,22 @@
+{
+  "id": "plotly-2393",
+  "tracker": "plotly/plotly.js",
+  "issue": 2393,
+  "url": "https://github.com/plotly/plotly.js/issues/2393",
+  "title": "Wrong histogram for a certain data point",
+  "state": "closed",
+  "summary": "A histogram of the two values [4, 1] drew a single bar at 4 instead of one bar for each value.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "issue body",
+  "values": [4, 1],
+  "datasets": null,
+  "originalOptions": null,
+  "options": null,
+  "reproduction": "",
+  "observed": "One bar at 4; the value 1 was missing. [5, 1] worked.",
+  "expected": "Counts sum to 2; first edge 1, last edge 4; value 1 is in the first bin and value 4 in the last bin, so two non-empty bins. With bins: 2 explicitly: edges [1, 2.5, 4], counts [1, 1].",
+  "notes": "Default automatic binning, no options. alexcjohnson found the same failure for [x, 1] with x in 8, 9 and 15 to 19, and for [1, x] in reverse (only the 1 shown). Worth parameterizing the test over x in [4, 8, 9, 15, 16, 17, 18, 19] in both orders: each should give first edge 1, last edge x, counts summing to 2 with 1 and x in different bins."
+}

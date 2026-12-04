@@ -1,0 +1,33 @@
+{
+  "id": "hc-11955",
+  "tracker": "highcharts/highcharts",
+  "issue": 11955,
+  "url": "https://github.com/highcharts/highcharts/issues/11955",
+  "title": "Inverted histogram cuts off the first bar and leaves extra space at the bottom of the axis",
+  "state": "closed",
+  "summary": "An inverted (horizontal) histogram cut off the first bar and left extra space at the far end of the axis because pointPlacement moved bars the wrong way on a reversed axis.",
+  "planSummaryAccurate": true,
+  "kind": "rendering",
+  "data": "partial",
+  "dataSource": "jsfiddle https://jsfiddle.net/BlackLabel/ejLa10m9/ (maintainer fork of the reporter's demo)",
+  "syntheticReason": "The reporter's fiddle (jeq4ycwn) could not be read; the values come from a maintainer's fork, which still carries the reporter's comment. The body mentions a 3.10-3.92 bar that does not occur with these values, so the reporter's data may differ.",
+  "values": [
+    3.5, 3, 3.2, 3.1, 3.6, 3.9, 3.4, 3.4, 2.9, 3.1, 3.7, 3.4, 3, 3, 4, 4.4, 3.9, 3.5, 3.8, 3.8, 3.4,
+    3.7, 3.6, 3.3, 3.4, 3, 3.4, 3.5, 3.4, 3.2, 3.1, 3.4, 4.1, 4.2, 3.1, 3.2, 3.5, 3.6, 3, 3.4, 3.5,
+    2.3, 3.2, 3.5, 3.8, 3, 3.8, 3.2, 3.7, 3.3, 3.2, 3.2, 3.1, 2.3, 2.8, 2.8, 3.3, 2.4, 2.9, 2.7, 2,
+    3, 2.2, 2.9, 2.9, 3.1, 3, 2.7, 2.2, 2.5, 3.2, 2.8, 2.5, 2.8, 2.9, 3, 2.8, 3, 2.9, 2.6, 2.4, 2.4,
+    2.7, 2.7, 3, 3.4, 3.1, 2.3, 3, 2.5, 2.6, 3, 2.6, 2.3, 2.7, 3, 2.9, 2.9, 2.5, 2.8, 3.3, 2.7, 3,
+    2.9, 3, 3, 2.5, 2.9, 2.5, 3.6, 3.2, 2.7, 3, 2.5, 2.8, 3.2, 3, 3.8, 2.6, 2.2, 3.2, 2.8, 2.8, 2.7,
+    3.3, 3.2, 2.8, 3, 2.8, 3, 2.8, 3.8, 2.8, 2.8, 2.6, 3, 3.4, 3.1, 3, 3.1, 3.1, 3.1, 2.7, 3.2, 3.3,
+    3, 2.5, 3, 3.4, 3
+  ],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "Render once with indexAxis 'x' and once with indexAxis 'y'; compare image fixtures.",
+  "observed": "With inverted: true the first bar is clipped and extra space is left at the bottom; bars do not line up with axis labels.",
+  "expected": "13 bins, edges from 2 to 4.4 (width 0.18461538461538465), counts [1, 7, 11, 14, 24, 37, 13, 18, 10, 9, 3, 2, 1], sum 150. In both orientations the value scale range is exactly [2, 4.4]; the first bar spans 2 to 2.1846... fully inside the chart area; no extra space beyond the last edge.",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). Use chart option indexAxis: 'y' for the horizontal case. The body says the opposite ('renders incorrectly with inverted false'), but the title, the code comment and the maintainer all agree that inverted: true is the broken case."
+}

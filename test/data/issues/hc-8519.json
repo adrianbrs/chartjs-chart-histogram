@@ -1,0 +1,23 @@
+{
+  "id": "hc-8519",
+  "tracker": "highcharts/highcharts",
+  "issue": 8519,
+  "url": "https://github.com/highcharts/highcharts/issues/8519",
+  "title": "Not all data displayed on histogram",
+  "state": "closed",
+  "summary": "With 12 values and 4 default bins, float-corrected bin starts let some values fall between bins, so bar heights summed to 10 instead of 12.",
+  "planSummaryAccurate": true,
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/chesterfield/ja84g1q7/2/",
+  "values": [3.5, 3, 3.2, 3.1, 3.6, 3.9, 3.4, 3.4, 2.9, 3.1, 3.7, 3.4],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "",
+  "observed": "Three bars of height 1, 4 and 5 (total 10); the bar for 3.7 and 3.9 is missing.",
+  "expected": "4 bins, edges [2.9, 3.15, 3.4, 3.65, 3.9], counts [4, 1, 5, 2], sum 12. The three 3.4 values sit exactly on an inner edge and belong to [3.4, 3.65).",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). The reporter's second fiddle (chesterfield/L7x1yamj, same data without 3.9) could not be read; derived from the description: 11 values, edges [2.9, 3.1, 3.3, 3.5, 3.7], counts [2, 3, 3, 3] (values 3.1, 3.5 and 3.7 land on edges). Closed as duplicate of #8506."
+}

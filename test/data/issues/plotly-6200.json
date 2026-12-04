@@ -1,0 +1,23 @@
+{
+  "id": "plotly-6200",
+  "tracker": "plotly/plotly.js",
+  "issue": 6200,
+  "url": "https://github.com/plotly/plotly.js/issues/6200",
+  "title": "render histograms on log axes with bin edge at 0",
+  "state": "open",
+  "summary": "Switching the x axis to log type made every histogram bar disappear when the leftmost bin edge was 0.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "rendering",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "The data is only in a codepen (https://codepen.io/nicolaskruchten/pen/KKQoJEY), which blocks automated reads. The body says only that the leftmost bin edge was 0. The values here are positive numbers binned from an anchor of 0 so the first edge is 0.",
+  "values": [1, 2, 3, 5, 8, 13, 21, 34],
+  "datasets": null,
+  "originalOptions": {"xaxis": {"type": "log"}},
+  "options": {"binStart": 0, "binWidth": 10},
+  "reproduction": "Render with the x scale set to type 'logarithmic'.",
+  "observed": "With a linear x axis the bars drew; with a log x axis no bars drew at all.",
+  "expected": "Edges [0, 10, 20, 30, 40], counts [5, 1, 1, 1] (sum 8; floor((34 - 0) / 10) + 1 = 4 bins). On the logarithmic x scale only the first bin [0, 10) is not drawn (its lower edge 0 has no log position); the bars for [10, 20), [20, 30) and [30, 40) draw at their edges. No error is thrown.",
+  "notes": "originalOptions is a Plotly layout setting (layout.xaxis.type), not a trace option. Chart option for the test: scales: {x: {type: 'logarithmic'}}. A comment notes px.histogram(log_x=True) fails the same way when some x values are 0; a second fixture could include a 0 value (e.g. [0, 1, 2, 3, 5, 8, 13, 21, 34], counts [6, 1, 1, 1]) and expect the same drop-only-that-bin result. The bin's count still exists in the data even though its bar is not drawn."
+}

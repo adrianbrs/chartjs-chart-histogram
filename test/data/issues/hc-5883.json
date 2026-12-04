@@ -1,0 +1,55 @@
+{
+  "id": "hc-5883",
+  "tracker": "highcharts/highcharts",
+  "issue": 5883,
+  "url": "https://github.com/highcharts/highcharts/issues/5883",
+  "title": "Column chart histogram showing spaces between columns",
+  "state": "closed",
+  "summary": "A column chart with zero padding on a category axis showed gaps between columns, because each column was one category unit wide.",
+  "planSummaryAccurate": true,
+  "kind": "rendering",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/naranjja/8g1jrpze/",
+  "values": null,
+  "datasets": [
+    {
+      "label": "Series 1",
+      "values": null,
+      "options": {
+        "parsing": false,
+        "gap": 0
+      },
+      "data": [
+        {
+          "x0": 1,
+          "x1": 2.3333333333333335,
+          "y": 2
+        },
+        {
+          "x0": 2.3333333333333335,
+          "x1": 3.6666666666666665,
+          "y": 3
+        },
+        {
+          "x0": 3.6666666666666665,
+          "x1": 5,
+          "y": 2
+        }
+      ]
+    }
+  ],
+  "originalOptions": {
+    "pointPadding": 0,
+    "borderWidth": 0,
+    "groupPadding": 0,
+    "shadow": false
+  },
+  "options": {
+    "gap": 0,
+    "parsing": false
+  },
+  "reproduction": "",
+  "observed": "Columns are separated by gaps (since 4.2.6/5.0.0); Highcharts says it is expected on a category axis.",
+  "expected": "Three bars spanning [1, 5]; the right pixel edge of each bar equals the left pixel edge of the next (same value after rounding, no seam).",
+  "notes": "The demo is a plain column series with points [[1.6666666666666665, 2], [2.9999999999999996, 3], [4.333333333333333, 2]] (centers and counts). The x0/x1 records are derived from those centers assuming equal width 4/3; datasets[].data holds them because there are no raw values. Highcharts category axis has no equivalent in our plugin."
+}

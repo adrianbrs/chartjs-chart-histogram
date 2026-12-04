@@ -1,0 +1,43 @@
+{
+  "id": "plotly-2020",
+  "tracker": "plotly/plotly.js",
+  "issue": 2020,
+  "url": "https://github.com/plotly/plotly.js/issues/2020",
+  "title": "Plotly relayout issue when changing height on histograms",
+  "state": "closed",
+  "summary": "With two histogram traces on one plot, a relayout that changed the plot size (height in the report, width in the minimal repro) threw a TypeError in histogram calc.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "lifecycle",
+  "data": "original",
+  "dataSource": "comment by rreusser (minimal reproduction; the reporter's own codepen https://codepen.io/cariacou/pen/VMapvo was not read)",
+  "values": null,
+  "datasets": [
+    {
+      "label": "trace 0",
+      "values": [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+        4, 4, 4, 4, 4, 4, 4
+      ],
+      "options": null
+    },
+    {
+      "label": "trace 1",
+      "values": [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+        4, 4, 4, 4, 4, 4, 4
+      ],
+      "options": null
+    }
+  ],
+  "originalOptions": null,
+  "options": null,
+  "reproduction": "Render both datasets, then resize the chart container (rreusser's repro: width to 500 px; the report changed the height). Repeat with a height change.",
+  "observed": "Uncaught TypeError: Cannot read property 'length' of undefined in histogram calc (pos0 undefined) during relayout; only with two traces, not one.",
+  "expected": "No error on resize; after the resize both datasets keep the same edges and counts as before. Each dataset has 100 values: twelve 0, sixty-three 1, two 2, four 3, nineteen 4. With bins: 4: edges [0, 1, 2, 3, 4], counts [12, 63, 2, 23] for each dataset (sum 100).",
+  "notes": "Both traces have identical data (the issue's two 'x' arrays are the same literal). In Chart.js, test both container resize (chart.resize() after changing the parent size) and an explicit chart.resize(500, 300). Fixed in plotly.js v1.31.0."
+}

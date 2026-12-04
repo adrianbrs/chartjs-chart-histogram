@@ -1,0 +1,27 @@
+{
+  "id": "hc-14425",
+  "tracker": "highcharts/highcharts",
+  "issue": 14425,
+  "url": "https://github.com/highcharts/highcharts/issues/14425",
+  "title": "Histogram- inaccuracy in calculating binWidth and binsNumber",
+  "state": "closed",
+  "summary": "With 7 default bins over 20..21, float error in the width (1/7) made the last column end short of the maximum 21, although counts were right.",
+  "planSummaryAccurate": false,
+  "planSummaryNote": "Values were placed in the correct bins (a maintainer confirms the last bin's y is right); the bug is that the last column's drawn upper edge stops short of 21 because the width 1/7 does not terminate.",
+  "kind": "binning",
+  "data": "original",
+  "dataSource": "jsfiddle https://jsfiddle.net/BlackLabel/3468xavw/",
+  "values": [
+    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+    20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 21, 21, 21, 21
+  ],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "",
+  "observed": "7 bins; the last column does not reach 21 (it ends before the maximum).",
+  "expected": "7 bins (ceil(sqrt(38))), edges [20, 20.142857142857142, 20.285714285714285, 20.428571428571427, 20.571428571428573, 20.714285714285715, 20.857142857142858, 21] with the last edge exactly 21; counts [34, 0, 0, 0, 0, 0, 4], sum 38.",
+  "notes": "Highcharts default binsNumber is 'square-root' = Math.ceil(Math.sqrt(n)); expected assumes our 'sqrt' rule gives the same count (use the explicit count if it does not). Variant from comment by pawelfus (fiddle BlackLabel/0ufxmzd6/2, binsNumber 3): edges [20, 20.333333333333332, 20.666666666666668, 21], counts [34, 0, 4]. binsNumber 5 (BlackLabel/0ufxmzd6) is the reporter's workaround: edges [20, 20.2, 20.4, 20.6, 20.8, 21], counts [34, 0, 0, 0, 4]. Inner edges are min + i*width; compare inner edges with a tolerance, first and last exactly."
+}

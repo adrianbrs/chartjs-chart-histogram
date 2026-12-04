@@ -1,0 +1,23 @@
+{
+  "id": "plotly-1231",
+  "tracker": "plotly/plotly.js",
+  "issue": 1231,
+  "url": "https://github.com/plotly/plotly.js/issues/1231",
+  "title": "`newPlot` does not clear histogram axis type!!!",
+  "state": "closed",
+  "summary": "Creating a new histogram plot after one with a different data type (numbers then strings, or strings then numbers) reused the old axis type from the mutated layout object, so it threw or binned numbers as categories.",
+  "planSummaryAccurate": true,
+  "planSummaryNote": "",
+  "kind": "lifecycle",
+  "data": "synthetic",
+  "dataSource": "none",
+  "syntheticReason": "The data is only in codepens (http://codepen.io/andrewkfiedler/pen/XNqMeW and http://codepen.io/andrewkfiedler/pen/ObZpzv), which block automated reads. The values here are a small numeric set and a non-numeric string set.",
+  "values": [1, 2, 2, 3],
+  "datasets": null,
+  "originalOptions": null,
+  "options": null,
+  "reproduction": "Create a chart with the values using one config/options object; destroy it; create a new chart on the same canvas, reusing the same options object, with data ['a', 'b', 'b']. Then the reverse: string data first, destroy, then numeric data [1, 2, 2, 3] with the same options object.",
+  "observed": "Numbers then strings: the second plot threw an error. Strings then numbers: the numbers were binned as if they were categories.",
+  "expected": "No error in either order. The string-data chart has no bins (non-numeric strings are dropped) and draws no bars. The numeric chart created after the string chart has the same edges and counts as a fresh chart: with bins: 2, edges [1, 2, 3] and counts [1, 3].",
+  "notes": "Cause per maintainers: Plotly mutated the user's layout object, so a reused layout carried the old axis type; workaround was a new layout object per newPlot. The Chart.js analogue is reusing an options object that Chart.js or the plugin may write into; the test should reuse the same object to catch that. Merged into plotly.js #2234."
+}

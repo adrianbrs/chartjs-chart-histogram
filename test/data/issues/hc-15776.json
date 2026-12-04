@@ -1,0 +1,24 @@
+{
+  "id": "hc-15776",
+  "tracker": "highcharts/highcharts",
+  "issue": 15776,
+  "url": "https://github.com/highcharts/highcharts/issues/15776",
+  "title": "Error when try to generate histogram with empty array data and no title",
+  "state": "closed",
+  "summary": "Creating a histogram whose base series has an empty data array threw a console error, but only when title was set to null.",
+  "planSummaryAccurate": false,
+  "planSummaryNote": "Empty data alone worked; the error needed empty data combined with the invalid option title: null. Maintainers said null is not a valid title value.",
+  "kind": "lifecycle",
+  "data": "original",
+  "dataSource": "issue body",
+  "values": [],
+  "datasets": null,
+  "originalOptions": null,
+  "options": {
+    "bins": "sqrt"
+  },
+  "reproduction": "Create the chart with empty data and the title disabled (plugins.title.display: false; also try title text null/undefined).",
+  "observed": "Error thrown in the console and the chart is not rendered.",
+  "expected": "The chart renders with zero bins, no bar elements and no console error, with or without a title.",
+  "notes": "The demo fiddles (Lkqmzesw, nksrL541) could not be read after three attempts; the empty array and title: null come from the issue body. title is a chart option, so it is described here, not in originalOptions."
+}
