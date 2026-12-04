@@ -1,0 +1,16 @@
+{
+  "name": "integration-tree-shake",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.2",
+    "chartjs-chart-histogram": "workspace:*"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "rollup": "^4.69.2"
+  }
+}

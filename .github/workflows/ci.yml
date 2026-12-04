@@ -37,6 +37,16 @@ jobs:
         run: pnpm typecheck
       - name: Build
         run: pnpm build
+      # The package as users get it: its declarations from outside, its export map and
+      # tarball, its size, and the module systems and compilers it must work with.
+      - name: Type tests
+        run: pnpm test:types
+      - name: Package checks
+        run: pnpm check:package
+      - name: Size
+        run: pnpm size
+      - name: Integration
+        run: pnpm test:integration
 
   # The core has no DOM: its specs run in Node, on every supported version and on Windows.
   unit:
@@ -90,6 +100,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Test
         run: pnpm test:coverage
+      - name: UMD bundle
+        run: pnpm build && pnpm test:umd
       # The Vitest thresholds are the gate. Coveralls shows the trend, so a failed upload
       # (the service is down, or the repository is not enabled there yet) does not fail CI.
       - name: Coveralls

@@ -1,0 +1,13 @@
+{
+  "name": "integration-node-canvas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "canvas": "^3.2.3",
+    "chart.js": "^4.6.2",
+    "chartjs-chart-histogram": "workspace:*"
+  }
+}

@@ -22,8 +22,25 @@ export default defineConfig(
   },
   {
     // Plain JavaScript (config files, image fixtures) is not part of the TypeScript project.
-    files: ['**/*.js'],
+    files: ['**/*.js', '**/*.cjs'],
     extends: [tseslint.configs.disableTypeChecked]
+  },
+  {
+    // Scripts and integration packages run in Node.
+    files: ['scripts/**/*.js', 'test/integration/**/*.js', 'test/integration/**/*.cjs'],
+    languageOptions: {
+      globals: {console: 'readonly', process: 'readonly', URL: 'readonly'}
+    }
+  },
+  {
+    files: ['**/*.cjs'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: {require: 'readonly', module: 'writable'}
+    },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off'
+    }
   },
   {
     // Warnings go through one helper, so tests can observe them.

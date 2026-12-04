@@ -1,0 +1,11 @@
+{
+  "name": "integration-node-cjs",
+  "private": true,
+  "scripts": {
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.2",
+    "chartjs-chart-histogram": "workspace:*"
+  }
+}

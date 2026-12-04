@@ -1,0 +1,16 @@
+{
+  // The type tests see the package as a user does: they import it by name, and Node's
+  // package self-reference resolves that through `exports` to the built declarations.
+  // Run `pnpm build` first.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "types": []
+  },
+  "include": ["*.ts"]
+}

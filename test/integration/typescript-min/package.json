@@ -1,0 +1,15 @@
+{
+  "name": "integration-typescript-min",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "tsc -p ."
+  },
+  "dependencies": {
+    "chart.js": "^4.6.2",
+    "chartjs-chart-histogram": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "4.7.4"
+  }
+}
