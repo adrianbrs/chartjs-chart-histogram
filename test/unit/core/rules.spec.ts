@@ -1,14 +1,14 @@
 import {describe, expect, it} from 'vitest';
 import {ruleBinCount} from '../../../src/core/rules.js';
 import {extent, moments, quantiles} from '../../../src/core/stats.js';
-import type {Rule} from '../../../src/core/types.js';
+import type {RuleName} from '../../../src/core/types.js';
 
 /** 0, 1, ..., n - 1: range n - 1, no ties. */
 function ramp(n: number): Float64Array {
   return Float64Array.from({length: n}, (_, i) => i);
 }
 
-function count(rule: Rule, data: Float64Array, range?: number) {
+function count(rule: RuleName, data: Float64Array, range?: number) {
   const ext = extent(data);
   return ruleBinCount(rule, data, ext, range ?? ext.max - ext.min);
 }

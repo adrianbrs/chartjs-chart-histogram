@@ -134,7 +134,7 @@ describe('computeBins', () => {
       ['bins NaN', {bins: NaN}, 'invalid-bins', {rule: 'auto'}],
       ['bins Infinity', {bins: Infinity}, 'invalid-bins', {rule: 'auto'}],
       ['bins of the wrong type', {bins: true as never}, 'invalid-bins', {rule: 'auto'}],
-      ['an unknown rule', {bins: 'square-root' as never}, 'invalid-bins', {rule: 'auto'}],
+      ['an unknown rule', {bins: 'freedman' as never}, 'invalid-bins', {rule: 'auto'}],
       ['binWidth negative', {binWidth: -1}, 'invalid-bin-width', {rule: 'auto'}],
       ['binWidth Infinity', {binWidth: Infinity}, 'invalid-bin-width', {rule: 'auto'}],
       ['binWidth a string', {binWidth: '2' as never}, 'invalid-bin-width', {rule: 'auto'}],

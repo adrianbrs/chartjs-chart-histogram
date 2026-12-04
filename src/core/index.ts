@@ -6,6 +6,7 @@ export type {
   Closed,
   Cumulative,
   Rule,
+  RuleName,
   Stat,
   WarningCode
 } from './types.js';

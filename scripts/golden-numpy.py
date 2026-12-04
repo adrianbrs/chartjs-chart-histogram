@@ -7,6 +7,7 @@ Run by hand when a dataset changes, never in CI:
 
 Each JSON file holds the numpy version, the dataset size and checksum, and one entry per
 configuration: the seven rules, fixed counts of 5 and 10, and the dataset's own cases.
+Weighted datasets go to test/golden/numpy/weighted/.
 """
 
 import json
@@ -89,6 +90,45 @@ def main(directory: str) -> None:
             'cases': cases,
         }
         target = OUT / f'{path.stem}.json'
+        target.write_text(json.dumps(golden, allow_nan=False) + '\n')
+        print(f'{target.relative_to(ROOT)}: {len(cases)} cases')
+    weighted(pathlib.Path(directory) / 'weighted')
+
+
+def weighted(directory: pathlib.Path) -> None:
+    """Weighted goldens: fixed counts of 5 and 10 and the dataset's explicit edges.
+
+    numpy refuses rules with weights, so there are no rule cases. Counts are sums of
+    weights; numpy adds them in another order than this plugin, so they are compared with
+    a tolerance.
+    """
+    out = OUT / 'weighted'
+    out.mkdir(parents=True, exist_ok=True)
+    for path in sorted(directory.glob('*.weights.f64')):
+        stem = path.name[: -len('.weights.f64')]
+        raw = (directory / f'{stem}.f64').read_bytes()
+        raw_weights = path.read_bytes()
+        a = np.frombuffer(raw, dtype='<f8')
+        w = np.frombuffer(raw_weights, dtype='<f8')
+        edges = json.loads((directory / f'{stem}.json').read_text())['edges']
+        cases = []
+        for name, bins in [('bins-5', 5), ('bins-10', 10), ('edges', edges)]:
+            counts, result = np.histogram(a, bins=bins, weights=w)
+            cases.append({
+                'name': name,
+                'bins': bins,
+                'edges': [float(edge) for edge in result],
+                'counts': [float(count) for count in counts],
+            })
+        golden = {
+            'dataset': stem,
+            'numpy': np.__version__,
+            'n': int(a.size),
+            'checksum': checksum(raw),
+            'weightsChecksum': checksum(raw_weights),
+            'cases': cases,
+        }
+        target = out / f'{stem}.json'
         target.write_text(json.dumps(golden, allow_nan=False) + '\n')
         print(f'{target.relative_to(ROOT)}: {len(cases)} cases')
 

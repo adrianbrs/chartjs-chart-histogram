@@ -19,6 +19,7 @@ export type {
   Closed,
   Cumulative,
   Rule,
+  RuleName,
   Stat,
   WarningCode
 } from './core/index.js';

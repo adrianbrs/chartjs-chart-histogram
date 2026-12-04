@@ -2,14 +2,14 @@ import {readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
 import {computeBins} from '../../../src/core/index.js';
-import type {Rule} from '../../../src/core/index.js';
+import type {RuleName} from '../../../src/core/index.js';
 import {ruleBinCount} from '../../../src/core/rules.js';
 import {extent} from '../../../src/core/stats.js';
 import {checksum, datasets, numeric} from '../../data/datasets.js';
 
 interface GoldenEntry {
   name: string;
-  bins: number | Rule;
+  bins: number | RuleName;
   range: [number, number] | null;
   edges?: number[];
   counts?: number[];
@@ -114,7 +114,7 @@ describe('numpy parity', () => {
           if (entry.skipped) {
             // Too many bins to record: compare the count numpy would use.
             const {count} = ruleBinCount(
-              entry.bins as Rule,
+              entry.bins as RuleName,
               data,
               extent(data),
               extent(data).max - extent(data).min

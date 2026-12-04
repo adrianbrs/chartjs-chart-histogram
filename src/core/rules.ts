@@ -1,5 +1,5 @@
 import {moments, quantiles, type Extent} from './stats.js';
-import type {Rule} from './types.js';
+import type {RuleName} from './types.js';
 
 /**
  * A bin count, and the rule that produced it: a width rule whose width is 0 falls back
@@ -7,7 +7,7 @@ import type {Rule} from './types.js';
  */
 export interface RuleResult {
   count: number;
-  rule: Rule;
+  rule: RuleName;
 }
 
 /**
@@ -23,7 +23,7 @@ export interface RuleResult {
  * @param range - the span the bins cover: the domain or the data extent
  */
 export function ruleBinCount(
-  rule: Rule,
+  rule: RuleName,
   data: Float64Array,
   extent: Extent,
   range: number

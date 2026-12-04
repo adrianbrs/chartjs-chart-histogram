@@ -1,33 +1,34 @@
 import {assignSearch, assignUniform} from './assign.js';
-import {explicitEdges, precisionLimit, ulp, uniformEdges, widthEdges} from './edges.js';
+import {
+  commonWidth,
+  explicitEdges,
+  precisionLimit,
+  ulp,
+  uniformEdges,
+  widthEdges
+} from './edges.js';
+import {describe, oneOf, readCumulative, readStat, warner} from './options.js';
+import type {Warn} from './options.js';
 import {ruleBinCount} from './rules.js';
 import {sanitize} from './sanitize.js';
 import {applyStat} from './stat.js';
 import {extent} from './stats.js';
-import type {
-  BinCountContext,
-  BinOptions,
-  BinResult,
-  Closed,
-  Cumulative,
-  Rule,
-  Stat,
-  WarningCode
-} from './types.js';
+import type {BinCountContext, BinOptions, BinResult, Closed, Rule, RuleName} from './types.js';
 
 const DEFAULT_MAX_BINS = 1000;
 
-const RULES: ReadonlySet<unknown> = new Set<Rule>([
-  'sqrt',
-  'sturges',
-  'rice',
-  'scott',
-  'fd',
-  'doane',
-  'auto'
+/** Every rule name `bins` accepts, with the short name it stands for. */
+const RULES: ReadonlyMap<unknown, RuleName> = new Map<Rule, RuleName>([
+  ['sqrt', 'sqrt'],
+  ['sturges', 'sturges'],
+  ['rice', 'rice'],
+  ['scott', 'scott'],
+  ['fd', 'fd'],
+  ['doane', 'doane'],
+  ['auto', 'auto'],
+  ['square-root', 'sqrt'],
+  ['freedman-diaconis', 'fd']
 ]);
-
-type Warn = (code: WarningCode, message: string) => void;
 
 /**
  * How the bins are chosen, after precedence and validation.
@@ -36,7 +37,7 @@ type Mode =
   | {kind: 'edges'; edges: number[]}
   | {kind: 'width'; width: number}
   | {kind: 'count'; count: number; rule: 'count' | 'custom'}
-  | {kind: 'rule'; rule: Rule};
+  | {kind: 'rule'; rule: RuleName};
 
 /**
  * Bins an array of values.
@@ -54,20 +55,8 @@ export function computeBins(
 ): BinResult {
   const warn = warner(options.onWarn);
   const closed = oneOf<Closed>(options.closed, ['left', 'right'], 'left', 'closed', warn);
-  const stat = oneOf<Stat>(
-    options.stat,
-    ['count', 'relative', 'percent', 'density'],
-    'count',
-    'stat',
-    warn
-  );
-  const cumulative = oneOf<Cumulative>(
-    options.cumulative,
-    [false, 'forward', 'reverse'],
-    false,
-    'cumulative',
-    warn
-  );
+  const stat = readStat(options.stat, warn);
+  const cumulative = readCumulative(options.cumulative, warn);
   const maxBins = readMaxBins(options.maxBins, warn);
   const binStart = readFinite(options.binStart, 'binStart', warn);
   const domain = readDomain(options.domain, warn);
@@ -99,7 +88,18 @@ export function computeBins(
     upper = domain?.[1] ?? Infinity;
   }
 
-  const {data} = sanitize(values, lower, upper);
+  const {data, weights, invalidWeights} = sanitize(
+    values,
+    lower,
+    upper,
+    readWeights(options.weights, warn)
+  );
+  if (invalidWeights > 0) {
+    warn(
+      'invalid-weights',
+      `${String(invalidWeights)} values have a missing, non-finite or negative weight; they are dropped.`
+    );
+  }
   const mode = edgesMode ?? chooseMode(options, data, warn);
 
   if (data.length === 0) {
@@ -178,18 +178,16 @@ export function computeBins(
   }
 
   const counts =
-    mode.kind === 'edges' ? assignSearch(data, edges, closed) : assignUniform(data, edges, closed);
-  let total = 0;
-  for (const count of counts) {
-    total += count;
-  }
+    mode.kind === 'edges'
+      ? assignSearch(data, edges, closed, weights)
+      : assignUniform(data, edges, closed, weights);
   return {
     edges,
     counts,
     values: applyStat(counts, edges, stat, cumulative),
     width: Number.isFinite(width) ? width : null,
     rule,
-    dropped: values.length - total
+    dropped: values.length - data.length
   };
 }
 
@@ -238,8 +236,9 @@ function chooseMode(options: BinOptions, data: Float64Array, warn: Warn): Mode {
   if (isCount(bins)) {
     return {kind: 'count', count: Math.ceil(bins), rule: 'count'};
   }
-  if (RULES.has(bins)) {
-    return {kind: 'rule', rule: bins as Rule};
+  const rule = RULES.get(bins);
+  if (rule) {
+    return {kind: 'rule', rule};
   }
   warn(
     'invalid-bins',
@@ -296,37 +295,27 @@ function centeredBin(value: number, width: number, warn: Warn): number[] {
   return [Math.max(value - wide, -Number.MAX_VALUE), Math.min(value + wide, Number.MAX_VALUE)];
 }
 
-/**
- * The common width of explicit edges, or `null` when the widths differ by more than
- * rounding noise.
- */
-function commonWidth(edges: readonly number[]): number | null {
-  const first = edges[1] - edges[0];
-  for (let i = 2; i < edges.length; i++) {
-    const width = edges[i] - edges[i - 1];
-    if (Math.abs(width - first) > 1e-9 * first) {
-      return null;
-    }
+/** The weights option when it is array-like; anything else warns and is ignored. */
+function readWeights(value: unknown, warn: Warn): ArrayLike<unknown> | undefined {
+  if (value === undefined) {
+    return undefined;
   }
-  return first;
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as {length?: unknown}).length === 'number'
+  ) {
+    return value as ArrayLike<unknown>;
+  }
+  warn(
+    'invalid-weights',
+    `weights must be an array with one weight per value, got ${describe(value)}; it is ignored.`
+  );
+  return undefined;
 }
 
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && value > 0 && Number.isFinite(value);
-}
-
-function oneOf<T>(value: unknown, allowed: readonly T[], fallback: T, name: string, warn: Warn): T {
-  if (value === undefined) {
-    return fallback;
-  }
-  if ((allowed as readonly unknown[]).includes(value)) {
-    return value as T;
-  }
-  warn(
-    'invalid-option',
-    `${name} must be one of ${allowed.map(describe).join(', ')}, got ${describe(value)}; ${describe(fallback)} is used.`
-  );
-  return fallback;
 }
 
 function readMaxBins(value: unknown, warn: Warn): number {
@@ -379,31 +368,4 @@ function readDomain(value: unknown, warn: Warn): [number, number] | undefined {
     `domain must be two finite numbers, got ${describe(value)}; it is ignored.`
   );
   return undefined;
-}
-
-function describe(value: unknown): string {
-  if (typeof value === 'string') {
-    return `'${value}'`;
-  }
-  if (value instanceof Error) {
-    return value.message;
-  }
-  if (Array.isArray(value)) {
-    return `[${value.map(describe).join(', ')}]`;
-  }
-  if (typeof value === 'function') {
-    return 'a function';
-  }
-  return String(value);
-}
-
-function warner(onWarn: BinOptions['onWarn']): Warn {
-  if (typeof onWarn === 'function') {
-    return onWarn;
-  }
-  return (code, message) => {
-    // The one place the core writes to the console: no callback was given.
-    // eslint-disable-next-line no-console
-    console.warn(`chartjs-chart-histogram: ${message} (${code})`);
-  };
 }

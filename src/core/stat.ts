@@ -32,10 +32,19 @@ export function applyStat(
     for (let k = 0; k < n; k++) {
       const i = cumulative === 'forward' ? k : n - 1 - k;
       running += counts[i];
-      // Counts are whole numbers, so `100 * total / total` is exactly 100.
-      values[i] =
-        stat === 'count' ? running : stat === 'percent' ? (100 * running) / total : running / total;
+      values[i] = running;
     }
+    if (stat === 'count') {
+      return values;
+    }
+    // Divided by the running total's own end, not by `total`: with fractional counts
+    // (weights) the two can differ in the last bit. The last bin is set exactly, so the
+    // total ends at 1 or 100 whatever the rounding.
+    const end = running;
+    for (let i = 0; i < n; i++) {
+      values[i] = stat === 'percent' ? (100 * values[i]) / end : values[i] / end;
+    }
+    values[cumulative === 'forward' ? n - 1 : 0] = stat === 'percent' ? 100 : 1;
     return values;
   }
   for (let i = 0; i < n; i++) {

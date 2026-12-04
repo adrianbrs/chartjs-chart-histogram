@@ -10,18 +10,20 @@ import type {Closed} from './types.js';
  * @param data - the values
  * @param edges - increasing edges, at least two
  * @param closed - which side of each bin is inclusive
+ * @param weights - the weight of each value; each counts 1 without them
  */
 export function assignUniform(
   data: Float64Array,
   edges: readonly number[],
-  closed: Closed
+  closed: Closed,
+  weights: Float64Array | null = null
 ): number[] {
   const n = edges.length - 1;
   const lo = edges[0];
   const hi = edges[n];
   const span = hi - lo;
   if (!Number.isFinite(span)) {
-    return assignSearch(data, edges, closed);
+    return assignSearch(data, edges, closed, weights);
   }
   const counts = new Array<number>(n).fill(0);
   const last = n - 1;
@@ -49,7 +51,7 @@ export function assignUniform(
         i--;
       }
     }
-    counts[i] = counts[i] + 1;
+    counts[i] = counts[i] + (weights ? weights[k] : 1);
   }
   return counts;
 }
@@ -59,11 +61,13 @@ export function assignUniform(
  * @param data - the values
  * @param edges - increasing edges, at least two
  * @param closed - which side of each bin is inclusive
+ * @param weights - the weight of each value; each counts 1 without them
  */
 export function assignSearch(
   data: Float64Array,
   edges: readonly number[],
-  closed: Closed
+  closed: Closed,
+  weights: Float64Array | null = null
 ): number[] {
   const n = edges.length - 1;
   const lo = edges[0];
@@ -102,7 +106,7 @@ export function assignSearch(
         }
       }
     }
-    counts[a] = counts[a] + 1;
+    counts[a] = counts[a] + (weights ? weights[k] : 1);
   }
   return counts;
 }

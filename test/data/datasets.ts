@@ -183,6 +183,60 @@ function build(): Dataset[] {
   ];
 }
 
+/**
+ * A dataset with one weight per value, compared with numpy's weighted histogram. numpy
+ * accepts weights only with a fixed count or explicit edges, so these datasets have no
+ * rule cases.
+ */
+export interface WeightedDataset {
+  id: string;
+  purpose: string;
+  /** Finite numbers only, so that the weights stay aligned with what numpy receives. */
+  values: number[];
+  weights: number[];
+  /** Explicit, unequal edges, some inside the data so that values fall outside. */
+  edges: number[];
+}
+
+function buildWeighted(): WeightedDataset[] {
+  const byId = new Map(build().map((dataset) => [dataset.id, dataset.values as number[]]));
+  const seeded = (seed: number, n: number) => uniform(seed, n, 0, 2);
+  const derived = (id: string, seed: number, edges: number[]): WeightedDataset => {
+    const values = byId.get(id) ?? [];
+    return {
+      id: `${id}w`,
+      purpose: `${id} with seeded weights in [0, 2)`,
+      values,
+      weights: seeded(seed, values.length),
+      edges
+    };
+  };
+  const ages = normal(31, 500, 40, 12).map((value) => Math.round(value));
+  const next = random(3131);
+  return [
+    {
+      id: 'D31',
+      purpose: 'Values with a weight per value: survey ages and sample weights, some 0',
+      values: ages,
+      weights: ages.map(() => (next() < 0.1 ? 0 : 0.25 + 3 * next())),
+      edges: [18, 25, 35, 45, 55, 65, 80]
+    },
+    derived('D17', 1701, [-3, -1.5, -0.5, 0, 0.25, 1, 2.5]),
+    derived('D20', 2001, [-2, 0, 2, 4, 5, 6]),
+    derived('D21', 2101, [0, 0.1, 0.3, 0.6, 1])
+  ];
+}
+
+let weightedCache: WeightedDataset[] | undefined;
+
+/**
+ * The weighted datasets, built once.
+ */
+export function weightedDatasets(): WeightedDataset[] {
+  weightedCache ??= buildWeighted();
+  return weightedCache;
+}
+
 let cache: Dataset[] | undefined;
 
 /**

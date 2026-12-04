@@ -183,3 +183,18 @@ function roundEdges(
   // rounding units, about 100 times more: the edges stay strictly increasing.
   return rounded;
 }
+
+/**
+ * The common width of explicit edges, or `null` when the widths differ by more than
+ * rounding noise.
+ */
+export function commonWidth(edges: readonly number[]): number | null {
+  const first = edges[1] - edges[0];
+  for (let i = 2; i < edges.length; i++) {
+    const width = edges[i] - edges[i - 1];
+    if (Math.abs(width - first) > 1e-9 * first) {
+      return null;
+    }
+  }
+  return first;
+}
