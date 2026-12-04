@@ -65,7 +65,15 @@ describe('chart regressions', () => {
     expect(bins(chart, 1).counts).toEqual([41, 8, 1, 7, 8, 33, 6, 23, 9, 11, 3]);
     expectBarsOnEdges(chart, 'x', 0);
     expectBarsOnEdges(chart, 'x', 1);
-    expect(bars(chart, 0)[0].width / bars(chart, 1)[0].width).toBeCloseTo(1.5, 2);
+    // The bins of dataset 0 are 1.5 times as wide as those of dataset 1. Bars of 2 device
+    // pixels or more snap to whole pixels, so each width may be off by up to one pixel.
+    const width = (index: number) => {
+      const {edges} = bins(chart, index);
+      return edges[1] - edges[0];
+    };
+    expect(width(0) / width(1)).toBeCloseTo(1.5, 9);
+    const [wide, narrow] = [bars(chart, 0)[0].width, bars(chart, 1)[0].width];
+    expect(Math.abs(wide - 1.5 * narrow)).toBeLessThanOrEqual(2.5);
   });
 
   it('hc-14209 an update to empty data removes every bar', () => {
@@ -276,7 +284,12 @@ describe('chart regressions', () => {
     expect(counts).toEqual([62, 9, 5, 1, 1, 1, 0, 4, 3, 2]);
     const x = chart.scales.x;
     expect([x.min, x.max]).toEqual([1, 30777]);
-    expect(x.ticks.at(-1)?.value).toBe(30777);
+    // The ticks are round values and reach the last bin: the last one is within one step
+    // of the last edge.
+    const tickValues = x.ticks.map((tick) => tick.value);
+    const step = tickValues[1] - tickValues[0];
+    expect(tickValues.at(-1)).toBe(30000);
+    expect(30777 - (tickValues.at(-1) ?? 0)).toBeLessThan(step);
     expectBarsOnEdges(chart);
     // The last bar ends on the right edge of the chart area, give or take the snap to
     // whole pixels.
