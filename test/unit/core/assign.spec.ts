@@ -60,6 +60,17 @@ describe('assignUniform', () => {
     expect(assignUniform(f64([-1.9]), [-2, -1.9, -1.8], 'left')).toEqual([0, 1]);
   });
 
+  it('corrects an index that the division puts one bin too low, closed right', () => {
+    // Edges -0.7 + i * 0.1. The value is just above edge 8 (0.10000000000000003), but
+    // (value + 0.7) / span * 10 is exactly 8, so the first guess is bin 7.
+    const edges = Array.from({length: 11}, (_, i) => -0.7 + i * 0.1);
+    const value = 0.10000000000000013;
+    expect(value).toBeGreaterThan(edges[8]);
+    const counts = assignUniform(f64([value]), edges, 'right');
+    expect(counts[8]).toBe(1);
+    expect(counts).toEqual(assignSearch(f64([value]), edges, 'right'));
+  });
+
   it('falls back to binary search when the span overflows', () => {
     const edges = [-1.5e308, 0, 1.5e308];
     expect(assignUniform(f64([-1e308, 0, 1e308]), edges, 'left')).toEqual([1, 2]);
