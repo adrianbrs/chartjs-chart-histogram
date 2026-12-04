@@ -59,6 +59,7 @@
   "scripts": {
     "build": "rollup -c",
     "dev": "vitest --project unit --project chromium",
+    "fixtures:update": "cross-env UPDATE_FIXTURES=1 vitest run --project chromium --browser.headless test/browser/fixtures.spec.ts",
     "format": "prettier --write .",
     "lint": "eslint . --cache && prettier --check .",
     "test": "pnpm lint && pnpm typecheck && pnpm build && pnpm test:coverage",
@@ -82,6 +83,7 @@
     "@vitest/coverage-istanbul": "^5.1.2",
     "chart.js": "^4.6.2",
     "chartjs-test-utils": "^1.1.2",
+    "cross-env": "^10.1.0",
     "eslint": "^10.16.0",
     "fast-check": "^4.11.0",
     "playwright": "^1.65.2",
@@ -91,6 +93,7 @@
     "rollup-plugin-swc3": "^0.12.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }
