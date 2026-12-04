@@ -4,7 +4,7 @@ import {computeBins} from '../core/computeBins.js';
 import {binsFromRecords} from '../core/prebinned.js';
 import type {BinOptions, BinResult, Closed, Cumulative, Stat} from '../core/types.js';
 import type {HistogramElement} from './element.js';
-import {groupMembers, pooledInput, sameBinning} from './groups.js';
+import {groupMembers, ownBinningOptions, pooledInput, sameBinning} from './groups.js';
 import {registerBinMode} from './interaction.js';
 import {barController} from './internals.js';
 import type {BarRuler, IndexPixels, ScriptableContextInternal, ValuePixels} from './internals.js';
@@ -37,6 +37,8 @@ interface HistogramMeta {
   vScale?: Scale;
   data: HistogramElement[];
   bins?: BinResult;
+  /** Set by Chart.js once the constructor has returned. */
+  controller?: unknown;
 }
 
 /** A record keyed by axis, before it is typed as a bin. */
@@ -150,8 +152,11 @@ export class HistogramController extends BarController {
       record[vAxis] = bins.values[index];
       return record as HistogramBin;
     });
+    // Chart.js bins once in the constructor and again in the update that follows. The
+    // meta points to the controller only after the constructor, so the callback fires once
+    // per update, the first one included.
     const {onBinsComputed} = this.options;
-    if (typeof onBinsComputed === 'function') {
+    if (typeof onBinsComputed === 'function' && this.meta.controller === this) {
       onBinsComputed({...bins, chart: this.chart, datasetIndex: this.index});
     }
   }
@@ -211,7 +216,10 @@ export class HistogramController extends BarController {
     const members = groupMembers(chart, index, options, group);
     // This dataset is a member, so the group is never empty.
     const leader = members[0];
-    if (leader.index !== index && !sameBinning(leader.options, options)) {
+    // Only options this dataset sets itself can differ: those it leaves unset follow the
+    // first member without a warning.
+    const set = ownBinningOptions(this.getDataset());
+    if (leader.index !== index && !sameBinning(leader.options, options, set)) {
       warnOnce(
         chart,
         index,

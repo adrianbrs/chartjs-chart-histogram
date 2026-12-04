@@ -189,6 +189,12 @@ describe('HistogramController', () => {
       expect(bars(chart)[0].width).toBeCloseTo(before - 3, 6);
     });
 
+    it('onBinsComputed is called once when the chart is created', () => {
+      const onBinsComputed = vi.fn();
+      histogram([{data: thousand, onBinsComputed}]);
+      expect(onBinsComputed).toHaveBeenCalledTimes(1);
+    });
+
     it('onBinsComputed is called after every binning, with the result', () => {
       const onBinsComputed = vi.fn<(event: BinsComputedEvent) => void>();
       const chart = histogram([

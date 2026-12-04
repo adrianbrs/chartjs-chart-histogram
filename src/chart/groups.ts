@@ -95,9 +95,19 @@ function arrayLike(value: unknown): value is ArrayLike<unknown> {
 /**
  * Whether two members' binning options are the same. Arrays compare by their entries;
  * everything else, functions included, by identity.
+ * @param names - the options to compare; all binning options by default
  */
-export function sameBinning(a: MemberOptions, b: MemberOptions): boolean {
-  return GROUP_OPTIONS.every((name) => same(a[name], b[name]));
+export function sameBinning(
+  a: MemberOptions,
+  b: MemberOptions,
+  names: readonly (typeof GROUP_OPTIONS)[number][] = GROUP_OPTIONS
+): boolean {
+  return names.every((name) => same(a[name], b[name]));
+}
+
+/** The binning options a dataset sets itself, rather than inheriting. */
+export function ownBinningOptions(dataset: object): (typeof GROUP_OPTIONS)[number][] {
+  return GROUP_OPTIONS.filter((name) => (dataset as Record<string, unknown>)[name] !== undefined);
 }
 
 function same(a: unknown, b: unknown): boolean {

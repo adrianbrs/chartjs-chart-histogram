@@ -6,8 +6,8 @@ import type {WarningCode} from '../core/types.js';
  * - `unequal-widths`: `stat: 'count'` on bins of different widths, where bar areas
  *   mislead and `stat: 'density'` is usually meant.
  * - `source-missing`: `source` names no other dataset; the histogram is empty.
- * - `group-options`: a member of a `binGroup` sets binning options that differ from the
- *   first member's, which are used instead.
+ * - `group-options`: a member of a `binGroup` sets binning options of its own that differ
+ *   from the first member's, which are used instead.
  */
 export type ChartWarningCode = WarningCode | 'unequal-widths' | 'source-missing' | 'group-options';
 

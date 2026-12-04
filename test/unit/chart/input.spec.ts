@@ -1,6 +1,6 @@
 import type {Chart} from 'chart.js';
 import {describe, expect, it} from 'vitest';
-import {sameBinning} from '../../../src/chart/groups.js';
+import {ownBinningOptions, sameBinning} from '../../../src/chart/groups.js';
 import {resolveSource} from '../../../src/chart/source.js';
 import {datasetInput, readWeights} from '../../../src/chart/values.js';
 
@@ -70,5 +70,22 @@ describe('sameBinning', () => {
     expect(sameBinning({bins: [0, 1]}, {bins: [0, 1, 2]})).toBe(false);
     expect(sameBinning({bins: 3}, {bins: 4})).toBe(false);
     expect(sameBinning({closed: 'left'}, {})).toBe(false);
+  });
+
+  it('compares only the options named', () => {
+    expect(sameBinning({bins: 3, closed: 'left'}, {bins: 4}, ['closed'])).toBe(false);
+    expect(sameBinning({bins: 3, closed: 'left'}, {bins: 4, closed: 'left'}, ['closed'])).toBe(
+      true
+    );
+    expect(sameBinning({bins: 3}, {bins: 4}, [])).toBe(true);
+  });
+});
+
+describe('ownBinningOptions', () => {
+  it('lists the binning options a dataset sets', () => {
+    expect(ownBinningOptions({data: [], bins: 3, maxBins: undefined, stat: 'density'})).toEqual([
+      'bins'
+    ]);
+    expect(ownBinningOptions({domain: [0, 1], closed: 'right'})).toEqual(['domain', 'closed']);
   });
 });

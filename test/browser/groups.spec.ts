@@ -120,6 +120,32 @@ describe('binGroup', () => {
     );
   });
 
+  it('members that leave the binning options unset do not warn', () => {
+    const warn = spyOnWarn();
+    const chart = histogram([
+      {data: a, binGroup: 'g', bins: [0, 2, 4], closed: 'right'},
+      {data: b, binGroup: 'g'},
+      {data: b, binGroup: 'g', stat: 'density'}
+    ]);
+
+    expect(bins(chart, 1).edges).toEqual([0, 2, 4]);
+    expect(bins(chart, 2).edges).toEqual([0, 2, 4]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('chart-level binning options apply to every member without a warning', () => {
+    const warn = spyOnWarn();
+    histogram(
+      [
+        {data: a, binGroup: 'g', binWidth: 1},
+        {data: b, binGroup: 'g'}
+      ],
+      {datasets: {histogram: {bins: 7}}}
+    );
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('equal options, arrays included, do not warn', () => {
     const warn = spyOnWarn();
     histogram([
