@@ -1,20 +1,35 @@
 import {BarController} from 'chart.js';
 import type {Element, Scale, UpdateMode} from 'chart.js';
 import {computeBins} from '../core/computeBins.js';
-import type {BinResult, Closed, Cumulative, Stat} from '../core/types.js';
+import {binsFromRecords} from '../core/prebinned.js';
+import type {BinOptions, BinResult, Closed, Cumulative, Stat} from '../core/types.js';
 import type {HistogramElement} from './element.js';
+import {groupMembers, pooledInput, sameBinning} from './groups.js';
 import {registerBinMode} from './interaction.js';
 import {barController} from './internals.js';
 import type {BarRuler, IndexPixels, ScriptableContextInternal, ValuePixels} from './internals.js';
 import {formatRange, formatValue} from './label.js';
+import {rangeLabel, rangeTitle} from './tooltip.js';
 import type {HistogramBin, HistogramOptions} from './types.js';
-import {readValues} from './values.js';
+import {datasetInput} from './values.js';
 import {warnOnce} from './warn.js';
 
 type Axis = 'x' | 'y';
 
 /** The dataset options this controller reads, as the Chart.js resolver returns them. */
 type ResolvedOptions = Partial<HistogramOptions> & {parsing?: unknown};
+
+/** The binning options of a dataset, for `computeBins`. */
+function binning(options: ResolvedOptions): BinOptions {
+  return {
+    bins: options.bins,
+    binWidth: options.binWidth,
+    binStart: options.binStart,
+    domain: options.domain,
+    closed: options.closed,
+    maxBins: options.maxBins
+  };
+}
 
 /** The parts of the dataset meta this controller reads and writes. */
 interface HistogramMeta {
@@ -49,21 +64,23 @@ export class HistogramController extends BarController {
   };
 
   // The index axis is linear and ends exactly on the outer edges. The pointer selects the
-  // bin under it along the index axis (see `interaction.ts`).
+  // bin under it along the index axis (see `interaction.ts`). When the tooltip's items
+  // cover different ranges, each line shows its own (see `tooltip.ts`).
   static overrides = {
     interaction: {mode: 'bin', intersect: false},
+    plugins: {tooltip: {callbacks: {title: rangeTitle, label: rangeLabel}}},
     scales: {
       _index_: {type: 'linear', bounds: 'data', offset: false, grid: {offset: false}},
       _value_: {type: 'linear', beginAtZero: true}
     }
   };
 
-  // `bins` may be a function or an array, `domain` is an array, and neither is a
-  // per-bar value. Without these, Chart.js would call a `bins` function with its own
+  // `bins` may be a function or an array, `domain` and `weights` are arrays, and none is
+  // a per-bar value. Without these, Chart.js would call a `bins` function with its own
   // context, and read `bins: [0, 10, 20]` as one value per dataset index.
   static descriptors = {
     _scriptable: (name: string) => name !== 'bins' && name !== 'onBinsComputed',
-    _indexable: (name: string) => name !== 'bins' && name !== 'domain'
+    _indexable: (name: string) => name !== 'bins' && name !== 'domain' && name !== 'weights'
   };
 
   /** Called by the Chart.js registry once the controller is registered. */
@@ -112,16 +129,16 @@ export class HistogramController extends BarController {
   }
 
   /**
-   * Replaces the base data check: bins the raw values and hands Chart.js one record per
-   * bin. No array listeners are attached to the raw data: it is binned again on every
-   * update anyway.
+   * Replaces the base data check: bins the input and hands Chart.js one record per bin.
+   * No array listeners are attached to the raw data: it is binned again on every update
+   * anyway.
    */
   _dataCheck(): void {
     const dataset = this.getDataset() as {data?: unknown};
     if (!Array.isArray(dataset.data)) {
       dataset.data = [];
     }
-    const bins = this.computeOwnBins(dataset.data);
+    const bins = this.computeOwnBins();
     const {iAxis, vAxis} = this.axes;
     this.meta.bins = bins;
     this._data = bins.counts.map((count, index) => {
@@ -139,32 +156,87 @@ export class HistogramController extends BarController {
     }
   }
 
-  private computeOwnBins(data: unknown): BinResult {
+  /**
+   * The bins of this dataset: from pre-binned records, from the values of a group, or
+   * from its own (or its source's) values.
+   */
+  private computeOwnBins(): BinResult {
     const {chart, index, options} = this;
-    const values = readValues(data, options.parsing);
-    const stat = options.stat;
-    const bins = computeBins(values as ArrayLike<number>, {
-      bins: options.bins,
-      binWidth: options.binWidth,
-      binStart: options.binStart,
-      domain: options.domain,
-      closed: options.closed,
-      maxBins: options.maxBins,
-      stat,
-      cumulative: options.cumulative,
-      onWarn: (code, message) => {
-        warnOnce(chart, index, code, message);
-      }
-    });
-    if (bins.width === null && bins.counts.length > 1 && (stat ?? 'count') === 'count') {
-      warnOnce(
-        chart,
-        index,
+    const warn = (code: Parameters<typeof warnOnce>[2], message: string) => {
+      warnOnce(chart, index, code, message);
+    };
+    const shown = {stat: options.stat, cumulative: options.cumulative, onWarn: warn};
+    const input = datasetInput(chart, index, options);
+    const group: unknown = options.binGroup;
+    let bins: BinResult;
+    if (input.kind === 'missing-source') {
+      warn(
+        'source-missing',
+        `source ${JSON.stringify(options.source)} names no other dataset; the histogram is empty.`
+      );
+      bins = computeBins([], shown);
+    } else if (input.kind === 'records') {
+      bins = binsFromRecords(input.records, shown);
+    } else if (group !== undefined && group !== null) {
+      bins = this.computeGroupBins(input.values, input.weights, shown);
+    } else {
+      bins = computeBins(input.values as ArrayLike<number>, {
+        ...binning(options),
+        ...shown,
+        weights: input.weights
+      });
+    }
+    if (bins.width === null && bins.counts.length > 1 && (options.stat ?? 'count') === 'count') {
+      warn(
         'unequal-widths',
         "bins of different widths with stat 'count': bar areas are not proportional to the counts; stat 'density' is usually meant"
       );
     }
     return bins;
+  }
+
+  /**
+   * Bins on the edges of a group: the values of all members are binned with the first
+   * member's options, then this dataset's values are binned on those edges with its own
+   * `stat` and `cumulative`. Every member computes the same edges, so the order in which
+   * Chart.js updates them does not matter.
+   */
+  private computeGroupBins(
+    values: readonly unknown[],
+    weights: ArrayLike<unknown> | undefined,
+    shown: Pick<BinOptions, 'stat' | 'cumulative' | 'onWarn'>
+  ): BinResult {
+    const {chart, index, options} = this;
+    const group = options.binGroup;
+    const members = groupMembers(chart, index, options, group);
+    // This dataset is a member, so the group is never empty.
+    const leader = members[0];
+    if (leader.index !== index && !sameBinning(leader.options, options)) {
+      warnOnce(
+        chart,
+        index,
+        'group-options',
+        `binning options differ from those of dataset ${String(leader.index)}, the first of bin group ${JSON.stringify(group)}; that dataset's options are used.`
+      );
+    }
+    const leading = binning(leader.options as ResolvedOptions);
+    const pool = pooledInput(chart, members);
+    const shared = computeBins(pool.values as ArrayLike<number>, {
+      ...leading,
+      weights: pool.weights,
+      onWarn: shown.onWarn
+    });
+    if (shared.edges.length < 2) {
+      return computeBins(values as ArrayLike<number>, {...leading, ...shown, weights});
+    }
+    const own = computeBins(values as ArrayLike<number>, {
+      bins: shared.edges,
+      closed: leading.closed,
+      ...shown,
+      weights
+    });
+    // The edges are the group's: report how the group chose them.
+    return {...own, width: shared.width, rule: shared.rule};
   }
 
   // ---- scales -----------------------------------------------------------------------
@@ -183,21 +255,61 @@ export class HistogramController extends BarController {
   // ---- geometry ---------------------------------------------------------------------
 
   /**
-   * The base ruler measures category widths, which bins do not have. `ratio: 1` makes the
-   * inherited `inflateAmount: 'auto'` resolve to 0.33 px, so neighbours overlap slightly
-   * instead of showing a hairline between them.
+   * The base ruler measures category widths, which bins do not have. Called once per
+   * update, before the bars are placed; it also decides whether edges snap to device
+   * pixels (see `edgePixel`).
+   *
+   * `ratio` only steers the inherited `inflateAmount: 'auto'`: with `ratio: 1` it is
+   * 0.33 px, so thin neighbours overlap slightly instead of showing a hairline between
+   * them; otherwise 0. Snapped bars meet on a whole pixel and need no overlap, which with
+   * a translucent fill would show as a darker seam.
    */
   _getRuler(): BarRuler {
     const scale = this.meta.iScale as Scale;
-    return {min: 0, pixels: [], start: 0, end: 0, stackCount: 1, scale, grouped: false, ratio: 1};
+    this.snapEdges = this.allBarsWide(scale);
+    const ratio = this.snapEdges ? 0 : 1;
+    return {min: 0, pixels: [], start: 0, end: 0, stackCount: 1, scale, grouped: false, ratio};
+  }
+
+  /** Whether edges snap to device pixels in this update. */
+  private snapEdges = false;
+
+  /** Whether every bin is at least 2 device pixels wide. */
+  private allBarsWide(scale: Scale): boolean {
+    const ratio = this.chart.currentDevicePixelRatio;
+    const edges = this.meta.bins?.edges ?? [];
+    for (let i = 1; i < edges.length; i++) {
+      const width = Math.abs(
+        scale.getPixelForValue(edges[i]) - scale.getPixelForValue(edges[i - 1])
+      );
+      if (!(width * ratio >= 2)) {
+        return false;
+      }
+    }
+    return edges.length > 1;
+  }
+
+  /**
+   * The pixel of an edge. When every bar is at least 2 device pixels wide, edges snap to
+   * the device pixel grid: neighbouring bars then meet on a whole pixel, with no
+   * antialiased column that a translucent fill would show twice. Both bars at an edge
+   * get the same value, so they still meet exactly.
+   */
+  private edgePixel(scale: Scale, value: number): number {
+    const pixel = scale.getPixelForValue(value);
+    if (!this.snapEdges) {
+      return pixel;
+    }
+    const ratio = this.chart.currentDevicePixelRatio;
+    return Math.round(pixel * ratio) / ratio;
   }
 
   /** A bar spans its bin's two edges, less the gap, and is never thinner than 1 px. */
   _calculateBarIndexPixels(index: number): IndexPixels {
     const scale = this.meta.iScale as Scale;
     const bin = this._data[index];
-    const p0 = scale.getPixelForValue(bin.x0);
-    const p1 = scale.getPixelForValue(bin.x1);
+    const p0 = this.edgePixel(scale, bin.x0);
+    const p1 = this.edgePixel(scale, bin.x1);
     const span = Math.abs(p1 - p0);
     const gap = Math.max(0, Number(this.options.gap) || 0);
     const size = Math.max(span - gap, Math.min(span, 1));

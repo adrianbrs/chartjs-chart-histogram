@@ -8,7 +8,8 @@ export type {
   HistogramBin,
   HistogramDataPoint,
   HistogramDatasetOptions,
-  HistogramOptions
+  HistogramOptions,
+  HistogramRecord
 } from './chart/types.js';
 export type {ChartWarningCode} from './chart/warn.js';
 export {computeBins} from './core/index.js';

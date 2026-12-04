@@ -44,16 +44,50 @@ export interface BinsComputedEvent extends BinResult {
 /**
  * The binning options of a `histogram` dataset, besides the bar styling options.
  */
-export interface HistogramOptions extends Omit<BinOptions, 'onWarn'> {
+export interface HistogramOptions extends Omit<BinOptions, 'onWarn' | 'weights'> {
   /** Pixels between neighbouring bars. Default 0: bars touch. */
   gap: number;
   /** Called after every binning, with the result. */
   onBinsComputed: (event: BinsComputedEvent) => void;
+  /**
+   * Bin the values of another dataset instead of this one's `data`: a dataset index, or
+   * the `id` of a dataset. The values are read from that dataset's raw `data` through this
+   * dataset's `parsing.key`. A hidden dataset is still a source.
+   */
+  source: number | string;
+  /**
+   * Histogram datasets with the same `binGroup` share their bin edges, computed from the
+   * values of all of them. The first dataset of the group sets `bins`, `binWidth`,
+   * `binStart`, `domain`, `closed` and `maxBins`; `stat` and `cumulative` stay per dataset.
+   */
+  binGroup: string;
+  /**
+   * One weight per entry of `data` (or of the source's `data`), or with object data the
+   * key to read the weight from, such as `'n'`. A bin then holds the sum of the weights
+   * of its values.
+   */
+  weights: ArrayLike<unknown> | string;
 }
 
-/** One entry of a histogram dataset's `data`. */
+/** A pre-binned record: one bin from `x0` to `x1` holding `y`. Read with `parsing: false`. */
+export interface HistogramRecord {
+  x0: number;
+  x1: number;
+  y: number;
+}
+
+/**
+ * One entry of a histogram dataset's `data`: a raw value, an object or `[x, y]` pair read
+ * through `parsing.key`, or with `parsing: false` a pre-binned record.
+ */
 export type HistogramDataPoint =
-  number | string | null | undefined | Record<string, unknown> | readonly [unknown, unknown];
+  | number
+  | string
+  | null
+  | undefined
+  | HistogramRecord
+  | Record<string, unknown>
+  | readonly [unknown, unknown];
 
 /** The scriptable bar options, with a histogram's context instead of a bar chart's. */
 type ScriptableBarOptions = ScriptableAndArrayOptions<BarOptions, ScriptableContext<'histogram'>> &
@@ -80,6 +114,12 @@ export interface BinEdgeTicksOptions {
 }
 
 declare module 'chart.js' {
+  // Any dataset may carry an `id`, which a histogram's `source` can name.
+  interface ControllerDatasetOptions {
+    /** A name for the dataset, unique in its chart. */
+    id?: string;
+  }
+
   interface ChartTypeRegistry {
     histogram: {
       chartOptions: BarControllerChartOptions;

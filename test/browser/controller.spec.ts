@@ -2,7 +2,7 @@ import {BarController} from 'chart.js';
 import type {ScriptableContext} from 'chart.js';
 import {acquireChart} from 'chartjs-test-utils';
 import {describe, expect, it, vi} from 'vitest';
-import {internalMembers} from '../../src/chart/internals.js';
+import {configMembers, internalMembers} from '../../src/chart/internals.js';
 import type {HistogramBin} from '../../src/chart/types.js';
 import {computeBins, getBins} from '../../src/index.js';
 import type {BinCountContext, BinsComputedEvent} from '../../src/index.js';
@@ -27,6 +27,13 @@ describe('Chart.js internals', () => {
     const proto = BarController.prototype as unknown as Record<string, unknown>;
     for (const name of internalMembers) {
       expect(typeof proto[name], name).toBe('function');
+    }
+  });
+
+  it('has every member of the chart config that option resolution uses', () => {
+    const config = histogram([{data: thousand}]).config as unknown as Record<string, unknown>;
+    for (const name of configMembers) {
+      expect(typeof config[name], name).toBe('function');
     }
   });
 });
@@ -131,7 +138,8 @@ describe('HistogramController', () => {
 
   it('leaves a gap between bars, never thinner than 1 px', () => {
     const chart = histogram([{data: thousand, bins: 10, gap: 4}]);
-    const [start, end] = edgePixels(chart, 0);
+    // Bars of at least 2 px snap their edges to whole pixels.
+    const [start, end] = edgePixels(chart, 0).map(Math.round);
     expect(bars(chart)[0].width).toBeCloseTo(end - start - 4, 6);
     expect(bars(chart)[0].x).toBeCloseTo((start + end) / 2, 6);
 
