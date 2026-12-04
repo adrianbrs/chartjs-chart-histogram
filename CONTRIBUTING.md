@@ -24,6 +24,7 @@ On Linux, WebKit needs system libraries that Playwright does not download. If it
 | `pnpm test:umd`         | The UMD bundle with a script tag, after `pnpm build`                                                   |
 | `pnpm check:package`    | publint, Are the Types Wrong and the tarball's file list, after `pnpm build`                           |
 | `pnpm size`             | The gzipped size of each entry point against its limit, after `pnpm build`                             |
+| `pnpm bench`            | Benchmarks of the binning core, in Node; writes `bench.json`                                           |
 | `pnpm lint`             | ESLint and the Prettier check                                                                          |
 | `pnpm format`           | Format every file with Prettier                                                                        |
 | `pnpm typecheck`        | Type-check the sources, the tests and the config files                                                 |

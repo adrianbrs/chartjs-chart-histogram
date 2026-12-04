@@ -59,6 +59,7 @@
   ],
   "scripts": {
     "build": "rollup -c",
+    "bench": "vitest bench --run --config vitest.bench.config.ts",
     "dev": "vitest --project unit --project chromium",
     "docs:dev": "pnpm --filter chartjs-chart-histogram-docs dev",
     "docs:build": "pnpm --filter chartjs-chart-histogram-docs build",
@@ -77,7 +78,7 @@
     "check:package": "publint --strict && attw --pack . && node scripts/check-pack.js"
   },
   "peerDependencies": {
-    "chart.js": ">=4.0.0 <5"
+    "chart.js": ">=4.0.1 <5"
   },
   "packageManager": "pnpm@12.25.1",
   "devDependencies": {

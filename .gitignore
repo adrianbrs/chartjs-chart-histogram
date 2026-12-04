@@ -7,6 +7,7 @@ node_modules/
 
 # Tests
 /coverage
+/bench.json
 # Vitest: attachments, such as screenshots of failing browser tests
 /.vitest/
 __screenshots__/

@@ -1,0 +1,94 @@
+# The plugin against the Chart.js versions it supports, server-side rendering, and the
+# benchmarks. Nightly, on demand, and by hand before each release.
+name: Compatibility
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chartjs:
+    name: Chart.js ${{ matrix.chartjs }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported version, a middle one, and the newest. Chart.js publishes no
+        # pre-releases: its `next` tag still points to 4.0.0-release.
+        chartjs: ['4.0.1', '4.4.0', latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Install Chart.js ${{ matrix.chartjs }}
+        run: pnpm add -D -w "chart.js@$CHARTJS"
+        env:
+          CHARTJS: ${{ matrix.chartjs }}
+      - name: Install Playwright Chromium
+        timeout-minutes: 10
+        run: pnpm exec playwright install --with-deps chromium
+      # Image fixtures run only against the newest Chart.js, in ci.yml: older versions may
+      # place ticks and text differently.
+      - name: Test
+        run: pnpm vitest run --project unit --project chromium --browser.headless --exclude test/browser/fixtures.spec.ts
+      - name: Type check
+        run: pnpm typecheck
+
+  ssr:
+    name: Server-side rendering (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Render with node-canvas
+        run: pnpm --filter integration-node-canvas test
+
+  bench:
+    name: Benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Benchmark
+        run: pnpm bench
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench
+          path: bench.json
+          retention-days: 90

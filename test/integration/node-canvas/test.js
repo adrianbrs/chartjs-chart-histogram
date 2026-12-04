@@ -1,5 +1,6 @@
 // A histogram renders on a node-canvas canvas, with no DOM, and exports a PNG.
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createCanvas} from 'canvas';
 import {Chart, registerables} from 'chart.js';
 import {HistogramController, HistogramElement, getBins} from 'chartjs-chart-histogram';
@@ -24,4 +25,22 @@ assert.ok(
   'nothing was drawn'
 );
 chart.destroy();
+
+// hc-23857: the issue's 200 values, rendered and exported on the server.
+const issue = JSON.parse(
+  readFileSync(new URL('../../data/issues/hc-23857.json', import.meta.url), 'utf8')
+);
+const server = new Chart(createCanvas(600, 300), {
+  type: 'histogram',
+  data: {datasets: [{data: issue.values, ...issue.options}]},
+  options: {animation: false, responsive: false, events: []}
+});
+const {counts} = getBins(server, 0);
+assert.equal(counts.length, 15);
+assert.equal(
+  counts.reduce((sum, count) => sum + count, 0),
+  200
+);
+assert.ok(server.toBase64Image().startsWith('data:image/png;base64,'));
+server.destroy();
 console.log('node-canvas: ok');

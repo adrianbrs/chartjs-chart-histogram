@@ -126,6 +126,32 @@ describe('lifecycle', () => {
     }
   });
 
+  it('creates and destroys 200 charts on one canvas without leaking', () => {
+    const canvas = histogram([{data: hundred}]).canvas;
+    Chart.getChart(canvas)?.destroy();
+    const before = Object.keys(Chart.instances).length;
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => errors.push(event.error);
+    window.addEventListener('error', onError);
+    try {
+      for (let i = 0; i < 200; i++) {
+        const chart = new Chart(canvas, {
+          type: 'histogram',
+          data: {datasets: [{data: hundred, bins: 1 + (i % 20)}]},
+          options: {animation: false, responsive: false}
+        });
+        expect(bars(chart)).toHaveLength(1 + (i % 20));
+        chart.destroy();
+      }
+    } finally {
+      window.removeEventListener('error', onError);
+    }
+
+    expect(Object.keys(Chart.instances)).toHaveLength(before);
+    expect(Chart.getChart(canvas)).toBeUndefined();
+    expect(errors).toEqual([]);
+  });
+
   it('ends an animation on the same geometry as no animation', async () => {
     const data = [{data: withEmptyBin, bins: fourEdges, borderWidth: 1}];
     const still = histogram(structuredClone(data));
