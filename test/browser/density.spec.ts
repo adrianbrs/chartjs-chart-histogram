@@ -183,6 +183,26 @@ describe('density', () => {
     expect(points.map((p) => p.x)).toEqual(expected(thousand, edges, {points: 20}).y);
   });
 
+  it('draws a monotone curve, which the user can turn off', () => {
+    type Line = {options: {cubicInterpolationMode: string}; points: {cp1y?: number}[]};
+    const chart = histogram([
+      {data: thousand, binWidth: 1, stat: 'density'},
+      density({source: 0, points: 20}),
+      density({source: 0, points: 20, cubicInterpolationMode: 'default'})
+    ]);
+    const smooth = chart.getDatasetMeta(1).dataset as unknown as Line;
+    const straight = chart.getDatasetMeta(2).dataset as unknown as Line;
+
+    // Off Chart.js's fast path, which notches a line of many points at high pixel ratios.
+    expect(smooth.options.cubicInterpolationMode).toBe('monotone');
+    // Every point after the first has a control point on its way in.
+    expect(smooth.points.slice(1).every((point) => Number.isFinite(point.cp1y))).toBe(true);
+    expect(straight.options.cubicInterpolationMode).toBe('default');
+    // Monotone control points never go below the zero line.
+    const zero = chart.scales.y.getPixelForValue(0);
+    expect(smooth.points.slice(1).every((point) => (point.cp1y ?? NaN) <= zero + 1e-6)).toBe(true);
+  });
+
   it('uses the edges of the bin group of its source', () => {
     const chart = histogram([
       {data: [0, 1, 2, 3], binGroup: 'g', bins: 4},

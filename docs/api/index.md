@@ -35,7 +35,7 @@ The `histogramDensity` dataset type: a density curve over a histogram dataset. R
 Chart.register(HistogramController, HistogramElement, HistogramDensityController);
 ```
 
-It extends Chart.js's `LineController`, so its dataset takes every line option. Its own options are `source`, `curve`, `bandwidth`, `kernel` and `points`; see [Density curves](../samples/density#options). Its `data` is ignored and may be `[]`. Points are hidden by default (`pointRadius: 0`).
+It extends Chart.js's `LineController`, so its dataset takes every line option. Its own options are `source`, `curve`, `bandwidth`, `kernel` and `points`; see [Density curves](../samples/density#options). Its `data` is ignored and may be `[]`. Points are hidden by default (`pointRadius: 0`), and the curve is drawn with `cubicInterpolationMode: 'monotone'`, which stays smooth at high pixel ratios and never dips below zero; set `cubicInterpolationMode: 'default'` for straight segments.
 
 <Example name="density-kde" />
 

@@ -48,6 +48,11 @@ export class HistogramDensityController extends LineController {
     bandwidth: 'scott',
     points: 512,
     borderWidth: 2,
+    // A straight line between points takes Chart.js's fast path, which draws the points
+    // that share a pixel column as a short vertical stroke: on a curve of 512 points,
+    // notches at high pixel ratios. A monotone curve takes the full path, without
+    // overshooting the points, so it stays at or above zero.
+    cubicInterpolationMode: 'monotone',
     pointRadius: 0,
     pointHoverRadius: 0,
     pointHitRadius: 0
