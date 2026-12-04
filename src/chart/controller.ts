@@ -9,6 +9,7 @@ import {barController} from './internals.js';
 import type {BarRuler, IndexPixels, ScriptableContextInternal, ValuePixels} from './internals.js';
 import {formatRange, formatValue} from './label.js';
 import {checkSelectedEdges, isSelected} from './selected.js';
+import {roundTicks} from './ticks.js';
 import {rangeLabel, rangeTitle} from './tooltip.js';
 import type {HistogramBin} from './types.js';
 import {warnOnce} from './warn.js';
@@ -49,14 +50,21 @@ export class HistogramController extends BarController {
     gap: 0
   };
 
-  // The index axis is linear and ends exactly on the outer edges. The pointer selects the
-  // bin under it along the index axis (see `interaction.ts`). When the tooltip's items
-  // cover different ranges, each line shows its own (see `tooltip.ts`).
+  // The index axis is linear and ends exactly on the outer edges, with ticks at round values
+  // inside them (see `roundTicks` in `ticks.ts`). The pointer selects the bin under it
+  // along the index axis (see `interaction.ts`). When the tooltip's items cover different
+  // ranges, each line shows its own (see `tooltip.ts`).
   static overrides = {
     interaction: {mode: 'bin', intersect: false},
     plugins: {tooltip: {callbacks: {title: rangeTitle, label: rangeLabel}}},
     scales: {
-      _index_: {type: 'linear', bounds: 'data', offset: false, grid: {offset: false}},
+      _index_: {
+        type: 'linear',
+        bounds: 'data',
+        offset: false,
+        grid: {offset: false},
+        afterBuildTicks: roundTicks
+      },
       _value_: {type: 'linear', beginAtZero: true}
     }
   };

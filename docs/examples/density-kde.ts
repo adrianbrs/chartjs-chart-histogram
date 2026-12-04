@@ -2,13 +2,13 @@
 import type {ChartConfiguration} from 'chart.js';
 import {waitingTimes} from './data/index.js';
 
-const config: ChartConfiguration<'histogram' | 'density'> = {
+const config: ChartConfiguration<'histogram' | 'histogramDensity'> = {
   type: 'histogram',
   data: {
     datasets: [
       {
         // Chart.js draws the first dataset on top: the curve comes before the bars.
-        type: 'density',
+        type: 'histogramDensity',
         label: 'Density estimate',
         data: [],
         source: 'waiting',

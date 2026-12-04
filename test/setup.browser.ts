@@ -2,9 +2,9 @@
 // every built-in component, the histogram chart type, and the Chart.js test helpers.
 import {Chart, registerables} from 'chart.js';
 import {setup} from 'chartjs-test-utils';
-import {DensityController, HistogramController, HistogramElement} from '../src/index.js';
+import {HistogramDensityController, HistogramController, HistogramElement} from '../src/index.js';
 
-Chart.register(...registerables, HistogramController, HistogramElement, DensityController);
+Chart.register(...registerables, HistogramController, HistogramElement, HistogramDensityController);
 
 // Registers the matchers, forces devicePixelRatio to 1 and destroys every chart after
 // each test.

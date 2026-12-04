@@ -11,7 +11,7 @@ function spyOnWarn() {
 
 // A density dataset. The histogram chart's types only know histogram datasets.
 function density(extra: Record<string, unknown>): Datasets[number] {
-  return {type: 'density', data: [], ...extra} as unknown as Datasets[number];
+  return {type: 'histogramDensity', data: [], ...extra} as unknown as Datasets[number];
 }
 
 function line(data: unknown[], extra: Record<string, unknown> = {}): Datasets[number] {
@@ -282,7 +282,7 @@ describe('density', () => {
   it('gives a density dataset without data an empty array', () => {
     const chart = histogram([
       {data: thousand, bins: 10},
-      {type: 'density', source: 0} as unknown as Datasets[number]
+      {type: 'histogramDensity', source: 0} as unknown as Datasets[number]
     ]);
 
     expect(chart.data.datasets[1].data).toEqual([]);

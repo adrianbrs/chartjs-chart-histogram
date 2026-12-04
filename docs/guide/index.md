@@ -44,7 +44,7 @@ Chart.register(HistogramController, HistogramElement, LinearScale, Tooltip, Lege
 
 Without the registration, Chart.js throws `"histogram" is not a registered controller.` when the chart is created.
 
-[Density curves](../samples/density) need `DensityController`, and Chart.js's `LineElement` and `PointElement` when you register components one by one. [Selecting bins](../samples/selection) needs the `HistogramSelection` plugin. Both are left out of your bundle when you do not import them.
+[Density curves](../samples/density) need `HistogramDensityController`, and Chart.js's `LineElement` and `PointElement` when you register components one by one. [Selecting bins](../samples/selection) needs the `HistogramSelection` plugin. Both are left out of your bundle when you do not import them.
 
 ## Your first histogram
 

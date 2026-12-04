@@ -6,7 +6,7 @@ import {datasetBins} from './binning.js';
 import type {ResolvedOptions} from './binning.js';
 import {resolveDatasetOptions} from './internals.js';
 import {resolveSource} from './source.js';
-import type {DensityControllerOptions} from './types.js';
+import type {HistogramDensityControllerOptions} from './types.js';
 import {datasetInput} from './values.js';
 import {warnOnce} from './warn.js';
 import type {ChartWarningCode} from './warn.js';
@@ -28,15 +28,15 @@ interface Curve {
 }
 
 /**
- * The `density` dataset type: a density curve over a histogram.
+ * The `histogramDensity` dataset type: a density curve over a histogram.
  *
  * It extends the line controller. Its `source` names a histogram dataset; on every update
  * it reads that dataset's values and weights, estimates their density with
  * `computeDensity` over the histogram's bin range, and scales the curve to the
  * histogram's `stat`, so that it follows the bars. Its own `data` is ignored.
  */
-export class DensityController extends LineController {
-  static override id = 'density';
+export class HistogramDensityController extends LineController {
+  static override id = 'histogramDensity';
 
   static override defaults = {
     datasetElementType: 'line',
@@ -53,7 +53,7 @@ export class DensityController extends LineController {
     pointHitRadius: 0
   };
 
-  // In a chart of type 'density', the axes of a histogram: both linear.
+  // In a chart of type 'histogramDensity', the axes of a histogram: both linear.
   static overrides = {
     scales: {
       _index_: {type: 'linear'},
@@ -64,7 +64,7 @@ export class DensityController extends LineController {
   // Members of the base classes that the published chart.js types leave out.
   declare _data: CurvePoint[];
   declare _parsing: unknown;
-  declare options: Partial<DensityControllerOptions>;
+  declare options: Partial<HistogramDensityControllerOptions>;
 
   override configure(): void {
     super.configure();
