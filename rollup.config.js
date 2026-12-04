@@ -17,6 +17,8 @@ const banner = `/*!
  * ${homepage}
  * (c) ${year} ${author}
  * Released under the MIT License
+ * Includes code from d3-array and quickselect (ISC) and NumPy (BSD-3-Clause):
+ * see THIRD-PARTY-NOTICES.md
  */`;
 
 // Chart.js is a peer dependency: never bundled.

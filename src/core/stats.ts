@@ -80,9 +80,12 @@ export function moments(data: Float64Array, min: number, max: number): Moments {
 }
 
 /**
- * numpy's pairwise summation (`pairwise_sum` in `loops_utils.h`): eight running sums over
- * blocks of up to 128 values, and halves above that. The rounding error grows with the
- * logarithm of n instead of with n, and the result equals numpy's `sum` bit for bit.
+ * numpy's pairwise summation: eight running sums over blocks of up to 128 values, and
+ * halves above that. The rounding error grows with the logarithm of n instead of with n,
+ * and the result equals numpy's `sum` bit for bit.
+ *
+ * Ported from `pairwise_sum` in NumPy 2.5.5, `numpy/_core/src/umath/loops_utils.h.src`.
+ * Copyright (c) 2005-2025, NumPy Developers. BSD-3-Clause; see THIRD-PARTY-NOTICES.md.
  */
 function pairwiseSum(array: Float64Array, start: number, n: number): number {
   if (n < 8) {
@@ -151,6 +154,10 @@ export function quantiles(data: Float64Array, qs: readonly number[]): number[] {
  * Floyd-Rivest selection: after the call, `array[k]` holds the value it would have if the
  * range `left..right` were sorted, with smaller or equal values before it and larger or
  * equal values after it.
+ *
+ * Ported from `quickselect` in d3-array 3.2.5 (Copyright 2010-2026 Mike Bostock), which is
+ * based on https://github.com/mourner/quickselect (Copyright Vladimir Agafonkin). Both ISC;
+ * see THIRD-PARTY-NOTICES.md.
  */
 function select(array: Float64Array, k: number, left: number, right: number): void {
   while (right > left) {
