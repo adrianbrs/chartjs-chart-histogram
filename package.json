@@ -60,6 +60,8 @@
   "scripts": {
     "build": "rollup -c",
     "dev": "vitest --project unit --project chromium",
+    "docs:dev": "pnpm --filter chartjs-chart-histogram-docs dev",
+    "docs:build": "pnpm --filter chartjs-chart-histogram-docs build",
     "fixtures:update": "cross-env UPDATE_FIXTURES=1 vitest run --project chromium --browser.headless test/browser/fixtures.spec.ts",
     "format": "prettier --write .",
     "lint": "eslint . --cache && prettier --check .",

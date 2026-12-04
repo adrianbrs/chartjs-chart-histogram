@@ -1,0 +1,12 @@
+.histogram-example {
+  position: relative;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+}
+
+.histogram-example-error {
+  color: var(--vp-c-danger-1);
+}

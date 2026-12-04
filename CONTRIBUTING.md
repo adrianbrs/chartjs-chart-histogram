@@ -13,17 +13,26 @@ On Linux, WebKit needs system libraries that Playwright does not download. If it
 
 ## Commands
 
-| Command              | What it does                                                         |
-| -------------------- | -------------------------------------------------------------------- |
-| `pnpm dev`           | Watch mode: the unit specs in Node and the browser specs in Chromium |
-| `pnpm test:unit`     | The unit specs, in Node                                              |
-| `pnpm test:browser`  | The browser specs in Chromium, Firefox and WebKit                    |
-| `pnpm test:coverage` | Every spec, with one merged coverage report in `coverage/`           |
-| `pnpm lint`          | ESLint and the Prettier check                                        |
-| `pnpm format`        | Format every file with Prettier                                      |
-| `pnpm typecheck`     | Type-check the sources, the tests and the config files               |
-| `pnpm build`         | Build `dist/`: ES modules, CommonJS, UMD and type declarations       |
-| `pnpm test`          | Everything CI runs: lint, type check, build, all specs               |
+| Command                 | What it does                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`              | Watch mode: the unit specs in Node and the browser specs in Chromium                                   |
+| `pnpm test:unit`        | The unit specs, in Node                                                                                |
+| `pnpm test:browser`     | The browser specs in Chromium, Firefox and WebKit                                                      |
+| `pnpm test:coverage`    | Every spec, with one merged coverage report in `coverage/`                                             |
+| `pnpm test:types`       | Type tests: the published declarations, as a user's project sees them                                  |
+| `pnpm test:integration` | The built package in Node (ESM, CommonJS, canvas), TypeScript 4.7 and latest, and a tree-shaking check |
+| `pnpm test:umd`         | The UMD bundle with a script tag, after `pnpm build`                                                   |
+| `pnpm check:package`    | publint, Are the Types Wrong and the tarball's file list, after `pnpm build`                           |
+| `pnpm size`             | The gzipped size of each entry point against its limit, after `pnpm build`                             |
+| `pnpm lint`             | ESLint and the Prettier check                                                                          |
+| `pnpm format`           | Format every file with Prettier                                                                        |
+| `pnpm typecheck`        | Type-check the sources, the tests and the config files                                                 |
+| `pnpm build`            | Build `dist/`: ES modules, CommonJS, UMD and type declarations                                         |
+| `pnpm test`             | Lint, type check, build and all specs                                                                  |
+| `pnpm docs:dev`         | The documentation site, with live reload, at http://localhost:5173/chartjs-chart-histogram/            |
+| `pnpm docs:build`       | Build the documentation site into `docs/.vitepress/dist`                                               |
+
+The documentation lives in `docs/`: VitePress pages, and one file per chart in `docs/examples/`. A page shows an example with `<Example name="..." />` and its code with `<<< @/examples/....ts`, so the code a reader sees is the code that runs.
 
 ## Layout
 
