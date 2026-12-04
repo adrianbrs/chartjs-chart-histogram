@@ -4,12 +4,22 @@
 import {Chart, registerables} from 'chart.js';
 import type {ChartConfiguration} from 'chart.js';
 import {HistogramController, HistogramElement} from 'chartjs-chart-histogram';
+import annotationPlugin from 'chartjs-plugin-annotation';
+import zoomPlugin from 'chartjs-plugin-zoom';
 import {useData} from 'vitepress';
 import {onBeforeUnmount, onMounted, ref, watch} from 'vue';
 
 const props = withDefaults(defineProps<{name: string; height?: number}>(), {height: 320});
 
-Chart.register(...registerables, HistogramController, HistogramElement);
+// The annotation and zoom examples register their plugin too. Registered here, before any
+// chart exists: the annotation plugin fails on charts created before it was registered.
+Chart.register(
+  ...registerables,
+  HistogramController,
+  HistogramElement,
+  annotationPlugin,
+  zoomPlugin
+);
 
 const modules = import.meta.glob<{default: ChartConfiguration}>('../../examples/*.ts');
 
