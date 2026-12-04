@@ -3,13 +3,13 @@
     "name": "Full entry (chart type, element, helpers, core)",
     "path": "dist/index.js",
     "ignore": ["chart.js"],
-    "limit": "9.5 kB",
+    "limit": "10 kB",
     "gzip": true
   },
   {
-    "name": "Core entry (computeBins)",
+    "name": "Core entry (computeBins, computeDensity)",
     "path": "dist/core.js",
-    "limit": "5 kB",
+    "limit": "6 kB",
     "gzip": true
   },
   {
@@ -17,7 +17,7 @@
     "path": "dist/chartjs-chart-histogram.umd.min.js",
     "ignore": ["chart.js"],
     "import": false,
-    "limit": "10 kB",
+    "limit": "10.5 kB",
     "gzip": true
   }
 ]

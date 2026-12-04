@@ -7,3 +7,5 @@ docs/.vitepress/cache
 docs/.vitepress/dist
 # Written by scripts/golden-numpy.py
 test/golden/numpy
+# Written by scripts/golden-scipy.py
+test/golden/scipy

@@ -65,3 +65,50 @@ export function readStat(value: unknown, warn: Warn): Stat {
 export function readCumulative(value: unknown, warn: Warn): Cumulative {
   return oneOf<Cumulative>(value, [false, 'forward', 'reverse'], false, 'cumulative', warn);
 }
+
+/** The `weights` option: an array-like, or `undefined` with a warning when it is not one. */
+export function readWeights(value: unknown, warn: Warn): ArrayLike<unknown> | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as {length?: unknown}).length === 'number'
+  ) {
+    return value as ArrayLike<unknown>;
+  }
+  warn(
+    'invalid-weights',
+    `weights must be an array with one weight per value, got ${describe(value)}; it is ignored.`
+  );
+  return undefined;
+}
+
+/** The `domain` option: two finite numbers in order, swapped with a warning when reversed. */
+export function readDomain(value: unknown, warn: Warn): [number, number] | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (
+    Array.isArray(value) &&
+    value.length === 2 &&
+    typeof value[0] === 'number' &&
+    typeof value[1] === 'number' &&
+    Number.isFinite(value[0]) &&
+    Number.isFinite(value[1])
+  ) {
+    const a = value[0] + 0;
+    const b = value[1] + 0;
+    if (a > b) {
+      warn('domain-swapped', `domain [${String(a)}, ${String(b)}] is reversed; it is swapped.`);
+      return [b, a];
+    }
+    return [a, b];
+  }
+  warn(
+    'invalid-option',
+    `domain must be two finite numbers, got ${describe(value)}; it is ignored.`
+  );
+  return undefined;
+}

@@ -10,13 +10,14 @@ describe('entry points', () => {
     expect(core).toBeDefined();
   });
 
-  it('main entry exports the chart components, the helpers and computeBins', () => {
+  it('main entry exports the chart components, the helpers and the core functions', () => {
     expect(Object.keys(main).sort()).toEqual([
       'BinEdgeTicksPlugin',
       'HistogramController',
       'HistogramElement',
       'binEdgeTicks',
       'computeBins',
+      'computeDensity',
       'getBins'
     ]);
     expect(main.BinEdgeTicksPlugin.id).toBe('binEdgeTicks');
@@ -24,8 +25,9 @@ describe('entry points', () => {
     expect(main.HistogramElement.id).toBe('histogram');
   });
 
-  it('core entry exports computeBins only', () => {
-    expect(Object.keys(core)).toEqual(['computeBins']);
+  it('core entry exports computeBins and computeDensity only', () => {
+    expect(Object.keys(core).sort()).toEqual(['computeBins', 'computeDensity']);
     expect(core.computeBins).toBe(main.computeBins);
+    expect(core.computeDensity).toBe(main.computeDensity);
   });
 });

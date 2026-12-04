@@ -12,13 +12,18 @@ export type {
   HistogramRecord
 } from './chart/types.js';
 export type {ChartWarningCode} from './chart/warn.js';
-export {computeBins} from './core/index.js';
+export {computeBins, computeDensity} from './core/index.js';
 export type {
   BinCountContext,
   BinOptions,
   BinResult,
+  Bandwidth,
   Closed,
   Cumulative,
+  DensityCurve,
+  DensityOptions,
+  DensityResult,
+  Kernel,
   Rule,
   RuleName,
   Stat,

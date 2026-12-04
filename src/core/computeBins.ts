@@ -7,7 +7,15 @@ import {
   uniformEdges,
   widthEdges
 } from './edges.js';
-import {describe, oneOf, readCumulative, readStat, warner} from './options.js';
+import {
+  describe,
+  oneOf,
+  readCumulative,
+  readDomain,
+  readStat,
+  readWeights,
+  warner
+} from './options.js';
 import type {Warn} from './options.js';
 import {ruleBinCount} from './rules.js';
 import {sanitize} from './sanitize.js';
@@ -296,23 +304,6 @@ function centeredBin(value: number, width: number, warn: Warn): number[] {
 }
 
 /** The weights option when it is array-like; anything else warns and is ignored. */
-function readWeights(value: unknown, warn: Warn): ArrayLike<unknown> | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof (value as {length?: unknown}).length === 'number'
-  ) {
-    return value as ArrayLike<unknown>;
-  }
-  warn(
-    'invalid-weights',
-    `weights must be an array with one weight per value, got ${describe(value)}; it is ignored.`
-  );
-  return undefined;
-}
 
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && value > 0 && Number.isFinite(value);
@@ -340,32 +331,5 @@ function readFinite(value: unknown, name: string, warn: Warn): number | undefine
     return value + 0;
   }
   warn('invalid-option', `${name} must be a finite number, got ${describe(value)}; it is ignored.`);
-  return undefined;
-}
-
-function readDomain(value: unknown, warn: Warn): [number, number] | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-  if (
-    Array.isArray(value) &&
-    value.length === 2 &&
-    typeof value[0] === 'number' &&
-    typeof value[1] === 'number' &&
-    Number.isFinite(value[0]) &&
-    Number.isFinite(value[1])
-  ) {
-    const a = value[0] + 0;
-    const b = value[1] + 0;
-    if (a > b) {
-      warn('domain-swapped', `domain [${String(a)}, ${String(b)}] is reversed; it is swapped.`);
-      return [b, a];
-    }
-    return [a, b];
-  }
-  warn(
-    'invalid-option',
-    `domain must be two finite numbers, got ${describe(value)}; it is ignored.`
-  );
   return undefined;
 }

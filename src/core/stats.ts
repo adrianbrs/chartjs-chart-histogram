@@ -87,7 +87,7 @@ export function moments(data: Float64Array, min: number, max: number): Moments {
  * Ported from `pairwise_sum` in NumPy 2.5.5, `numpy/_core/src/umath/loops_utils.h.src`.
  * Copyright (c) 2005-2025, NumPy Developers. BSD-3-Clause; see THIRD-PARTY-NOTICES.md.
  */
-function pairwiseSum(array: Float64Array, start: number, n: number): number {
+export function pairwiseSum(array: Float64Array, start: number, n: number): number {
   if (n < 8) {
     let sum = -0;
     for (let i = start; i < start + n; i++) {
