@@ -217,16 +217,16 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       chart.js:
         specifier: ^4.6.2
-        version: 4.6.2
+        version: 4.6.3
       chartjs-plugin-annotation:
         specifier: ^3.1.0
-        version: 3.1.0(chart.js@4.6.2)
+        version: 3.1.0(chart.js@4.6.3)
       chartjs-plugin-datalabels:
         specifier: ^2.2.0
-        version: 2.2.0(chart.js@4.6.2)
+        version: 2.2.0(chart.js@4.6.3)
       chartjs-plugin-zoom:
         specifier: ^3.0.2
-        version: 3.0.2(chart.js@4.6.2)
+        version: 3.0.2(chart.js@4.6.3)
       chartjs-test-utils:
         specifier: ^1.1.2
         version: 1.1.2(@vitest/browser@5.1.2(vite@8.4.1(@types/node@22.20.7)(terser@5.51.4))(vitest@5.1.2))(vitest@5.1.2)
@@ -277,16 +277,16 @@ importers:
     dependencies:
       chart.js:
         specifier: ^4.6.2
-        version: 4.6.2
+        version: 4.6.3
       chartjs-plugin-annotation:
         specifier: ^3.1.0
-        version: 3.1.0(chart.js@4.6.2)
+        version: 3.1.0(chart.js@4.6.3)
       chartjs-plugin-datalabels:
         specifier: ^2.2.0
-        version: 2.2.0(chart.js@4.6.2)
+        version: 2.2.0(chart.js@4.6.3)
       chartjs-plugin-zoom:
         specifier: ^3.0.2
-        version: 3.0.2(chart.js@4.6.2)
+        version: 3.0.2(chart.js@4.6.3)
     devDependencies:
       vitepress:
         specifier: ^1.6.4
@@ -302,7 +302,7 @@ importers:
         version: 3.2.3
       chart.js:
         specifier: ^4.6.2
-        version: 4.6.2
+        version: 4.6.3
       chartjs-chart-histogram:
         specifier: workspace:*
         version: link:../../..
@@ -311,7 +311,7 @@ importers:
     dependencies:
       chart.js:
         specifier: ^4.6.2
-        version: 4.6.2
+        version: 4.6.3
       chartjs-chart-histogram:
         specifier: workspace:*
         version: link:../../..
@@ -320,7 +320,7 @@ importers:
     dependencies:
       chart.js:
         specifier: ^4.6.2
-        version: 4.6.2
+        version: 4.6.3
       chartjs-chart-histogram:
         specifier: workspace:*
         version: link:../../..
@@ -329,7 +329,7 @@ importers:
     dependencies:
       chart.js:
         specifier: ^4.6.2
-        version: 4.6.2
+        version: 4.6.3
       chartjs-chart-histogram:
         specifier: workspace:*
         version: link:../../..
@@ -345,7 +345,7 @@ importers:
     dependencies:
       chart.js:
         specifier: ^4.6.2
-        version: 4.6.2
+        version: 4.6.3
       chartjs-chart-histogram:
         specifier: workspace:*
         version: link:../../..
@@ -358,7 +358,7 @@ importers:
     dependencies:
       chart.js:
         specifier: ^4.6.2
-        version: 4.6.2
+        version: 4.6.3
       chartjs-chart-histogram:
         specifier: workspace:*
         version: link:../../..
@@ -1669,8 +1669,8 @@ packages:
   character-entities-legacy@3.0.0:
     resolution: {integrity: sha512-RpPp0asT/6ufRm//AJVwpViZbGM/MkjQFxJccQRHmISF/22NBtsHqAWmL+/pmkPWoIUJdWyeVleTl1wydHATVQ==}
 
-  chart.js@4.6.2:
-    resolution: {integrity: sha512-xachB+pPHjp0syJi7llUBA1w3kMYl6NF3o7eVrvjnWCT+IB2zMaF2pX5UYDiwbbfsioFEIRnAjreNOMsGj5TIA==}
+  chart.js@4.6.3:
+    resolution: {integrity: sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==}
     engines: {pnpm: '>=12'}
 
   chartjs-plugin-annotation@3.1.0:
@@ -4006,21 +4006,21 @@ snapshots:
 
   character-entities-legacy@3.0.0: {}
 
-  chart.js@4.6.2:
+  chart.js@4.6.3:
     dependencies:
       '@kurkle/color': 0.6.6
 
-  chartjs-plugin-annotation@3.1.0(chart.js@4.6.2):
+  chartjs-plugin-annotation@3.1.0(chart.js@4.6.3):
     dependencies:
-      chart.js: 4.6.2
+      chart.js: 4.6.3
 
-  chartjs-plugin-datalabels@2.2.0(chart.js@4.6.2):
+  chartjs-plugin-datalabels@2.2.0(chart.js@4.6.3):
     dependencies:
-      chart.js: 4.6.2
+      chart.js: 4.6.3
 
-  chartjs-plugin-zoom@3.0.2(chart.js@4.6.2):
+  chartjs-plugin-zoom@3.0.2(chart.js@4.6.3):
     dependencies:
-      chart.js: 4.6.2
+      chart.js: 4.6.3
 
   chartjs-test-utils@1.1.2(@vitest/browser@5.1.2(vite@8.4.1(@types/node@22.20.7)(terser@5.51.4))(vitest@5.1.2))(vitest@5.1.2):
     dependencies:
